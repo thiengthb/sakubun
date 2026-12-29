@@ -520,7 +520,7 @@ model GroupMember {
   @@index([userId])
 }
 
-// A Kaiwa script (phase 8, docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md): the raw text in the
+// A Kaiwa script (phase 8, docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md): the raw text in the
 // script format (`A: 日本語 | tiếng Việt`), parsed by lib/kaiwa/parse.ts. `version` goes up on every
 // save, so a writer that read an older version is refused instead of overwriting newer work.
 model Script {
@@ -564,7 +564,7 @@ model Roleplay {
   @@index([userId, createdAt])
 }
 
-// The shared library (kho chung, phase 8 L1, docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md): a
+// The shared library (kho chung, phase 8 L1, docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md): a
 // snapshot of a grammar pattern, a word or a group that anyone can read and take a copy of. Not a
 // learning table (no owner scope): taking copies it into the learner's own Item and Group rows, with
 // a fresh schedule. Every write goes through lib/library/shared.ts.

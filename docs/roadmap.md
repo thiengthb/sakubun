@@ -48,7 +48,7 @@ artifact 8dhCRanXdgsiDFTJBbUHdf, which only its own Claude account can open). De
 
 Asked for by thien on 2026-10-27, ahead of 7.4: Kaiwa canvas early, then the shared library (kho chung: a
 community library of grammar and vocab seeded from OpenJLPT; new accounts start empty and take or publish items)
-together with the UI redo and small bugs. Plan: `docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md` (approved
+together with the UI redo and small bugs. Plan: `docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md` (approved
 2026-10-27, #150). Order: K1-K5 (rough Kaiwa) first, then L1-L6, the quick review rework (C) and 7.4 together, then
 K6-K9.
 

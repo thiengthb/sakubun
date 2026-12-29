@@ -3,7 +3,7 @@
 - Status: accepted (thien approved the phase 8 plan 2026-10-27, #150)
 - Date: 2026-10-27
 - Amends: 0007 ("a new learner starts with their own OpenJLPT deck")
-- Plan: `docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md`, part A
+- Plan: `docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md`, part A
 
 ## Context
 
