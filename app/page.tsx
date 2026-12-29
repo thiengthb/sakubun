@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/layout/page-shell';
 import { LiveRefresh } from '@/components/layout/live-refresh';
-import { TodayV3, type Layout, type StepLink } from '@/components/features/today/today-v3';
+import { TodayView, type StepLink } from '@/components/features/today/today-view';
 import { LevelPick } from '@/components/features/today/level-pick';
 import { getToday } from '@/lib/insights/today';
 import { APP_TIME_ZONE } from '@/lib/core/format';
@@ -61,13 +61,7 @@ function nextSteps(connected: boolean): StepLink[] {
   ];
 }
 
-export default async function TodayPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ mau?: string }>;
-}) {
-  const { mau } = await searchParams;
-  const layout: Layout = mau === 'b' || mau === 'c' ? mau : 'a';
+export default async function TodayPage() {
   const db = await getUserDb();
   const now = new Date();
   const [today, connected] = await Promise.all([getToday(db, now), hasAiConnection(db.$ownerId())]);
@@ -98,7 +92,7 @@ export default async function TodayPage({
       width="wide"
     >
       <LiveRefresh />
-      <TodayV3 today={today} steps={nextSteps(connected)} now={now} layout={layout} />
+      <TodayView today={today} steps={nextSteps(connected)} now={now} />
     </PageShell>
   );
 }

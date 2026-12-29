@@ -6,8 +6,9 @@ import { E2E_DB_FILE, E2E_EMAIL, E2E_LOGIN, E2E_OWNER, seedE2eAccount } from './
 // UI v2 U3b (docs/plans/2026-11-14-u3-today.md): the app opens on Hôm nay, whose lead area counts
 // the cards due and starts the session in one tap. U3d: the states after a session has started.
 
-/** `reviewed` reviews logged a minute ago; `later` puts every card's next date two days out. */
-function seedDue(count: number, { reviewed = 0, later = false } = {}) {
+/** `reviewed` reviews logged a minute ago; `later` puts every card's next date two days out,
+ * `settled` only that of the first cards. */
+function seedDue(count: number, { reviewed = 0, later = false, settled = 0 } = {}) {
   const db = new Database(path.join(process.cwd(), E2E_DB_FILE));
   const now = Date.now();
   try {
@@ -43,7 +44,7 @@ function seedDue(count: number, { reviewed = 0, later = false } = {}) {
       ).run(
         `std${i}`,
         `td${i}`,
-        new Date(later ? now + 2 * 86_400_000 : now - 86_400_000).toISOString(),
+        new Date(later || i < settled ? now + 2 * 86_400_000 : now - 86_400_000).toISOString(),
         new Date(now - 4 * 86_400_000).toISOString(),
       );
     }
@@ -85,7 +86,8 @@ for (const viewport of [
 
     await expect(page.getByRole('heading', { name: 'Hôm nay', level: 1 })).toBeVisible();
     const hero = page.getByRole('region', { name: 'Hôm nay' });
-    await expect(hero).toContainText('Đến hạn hôm nay');
+    await expect(hero).toContainText('thẻ hôm nay');
+    await expect(hero).toContainText('3 ôn lại');
     await expect(hero.getByText('3', { exact: true })).toBeVisible();
     await expect(hero).toContainText('khoảng 2 phút');
 
@@ -98,11 +100,12 @@ for (const viewport of [
 test('after some reviews today, the lead area says how many and offers "Học tiếp"', async ({
   page,
 }) => {
-  seedDue(3, { reviewed: 2 });
+  seedDue(3, { reviewed: 2, settled: 2 });
   await logIn(page);
   const hero = page.getByRole('region', { name: 'Hôm nay' });
-  await expect(hero).toContainText('Đã ôn 2 thẻ hôm nay');
-  await expect(hero.getByRole('link', { name: 'Học tiếp, còn 3 thẻ' })).toBeVisible();
+  await expect(hero).toContainText('Đã ôn 2 trên 3 thẻ');
+  await expect(hero.getByText('thẻ còn lại')).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Học tiếp' })).toBeVisible();
 });
 
 test('with nothing left, the lead area praises the reviews done and names the next card', async ({

@@ -2,9 +2,8 @@ import { KANJI_KIND } from '@/lib/library/item-kinds';
 import { studyDayKey } from '@/lib/srs/streak';
 
 // The pure half of the Hôm nay page (plan 2026-11-14-u3-today, U3a): what its lead area says,
-// how long the cards should take, the week strip, the most missed items and the 14-day forecast.
+// how long the cards should take, the week strip and the most missed items.
 
-const DAY_MS = 86_400_000;
 /** Two reviews further apart than this belong to different sittings, so the gap says nothing. */
 export const SITTING_GAP_MS = 2 * 60_000;
 /** Below this many gaps the median is noise: assume a flat pace instead. */
@@ -140,31 +139,4 @@ export function mostMissed(logs: readonly MissLog[], limit = 3): MissedItem[] {
     .filter((e) => e.misses >= 2)
     .sort((a, b) => b.misses - a.misses)
     .slice(0, limit);
-}
-
-/** The end (exclusive) of the forecast: midnight UTC after its last day, for the query to stop at. */
-export function forecastEnd(now: Date, days = 14): Date {
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  return new Date(start + days * DAY_MS);
-}
-
-/**
- * Cards coming due on each of the next `days` days, bucketed by UTC day as on Phân tích: today and
- * the 13 days after, up to `forecastEnd`. A card counts when its day is one of the buckets.
- */
-export function forecast(
-  dues: readonly Date[],
-  now: Date,
-  days = 14,
-): { day: string; count: number }[] {
-  const buckets = Array.from({ length: days }, (_, i) =>
-    new Date(now.getTime() + i * DAY_MS).toISOString().slice(0, 10),
-  );
-  const tally = new Map(buckets.map((day) => [day, 0]));
-  for (const due of dues) {
-    if (due.getTime() <= now.getTime()) continue;
-    const key = due.toISOString().slice(0, 10);
-    if (tally.has(key)) tally.set(key, tally.get(key)! + 1);
-  }
-  return buckets.map((day) => ({ day, count: tally.get(day)! }));
 }
