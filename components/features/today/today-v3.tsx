@@ -95,15 +95,15 @@ function DeckPeek({ first, total }: { first: NonNullable<Today['first']>; total:
   return (
     <div className="relative pb-3" aria-hidden>
       {behind > 1 && (
-        <span className="absolute inset-x-6 bottom-0 h-10 rounded-xl border bg-card opacity-60" />
+        <span className="absolute inset-x-6 bottom-0 h-10 rounded-xl border bg-card dark:bg-background opacity-60" />
       )}
       {behind > 0 && (
-        <span className="absolute inset-x-3 bottom-1.5 h-10 rounded-xl border bg-card" />
+        <span className="absolute inset-x-3 bottom-1.5 h-10 rounded-xl border bg-card dark:bg-background" />
       )}
       <div
         lang="ja"
         className={cn(
-          'relative grid h-36 place-items-center overflow-hidden rounded-xl border bg-card px-4 text-center wrap-anywhere md:h-48',
+          'relative grid h-36 place-items-center overflow-hidden rounded-xl border bg-card dark:bg-background px-4 text-center wrap-anywhere md:h-48',
           long <= 4 ? 'text-jp-hero' : long <= 12 ? 'text-jp-title' : 'text-jp-body',
         )}
       >
