@@ -89,20 +89,21 @@ function ScriptRows({ scripts }: { scripts: KaiwaListCard[] }) {
   return (
     <ItemGroup variant="bordered">
       {scripts.map((script) => (
-        <div key={script.id} role="listitem" data-slot="kaiwa-card">
-          <Item render={<Link href={`/kaiwa/${script.id}`} aria-label={`Mở ${script.title}`} />}>
-            <ItemContent className="min-w-0 gap-0.5">
-              <ItemTitle className="w-full min-w-0">
-                <span className="truncate">{script.title}</span>
-              </ItemTitle>
-              <span className="truncate text-sm text-muted-foreground">
-                <FirstLine script={script} />
-              </span>
-              <Facts script={script} />
-            </ItemContent>
-            <ChevronRight aria-hidden className="text-muted-foreground" />
-          </Item>
-        </div>
+        <Item
+          key={script.id}
+          render={<Link href={`/kaiwa/${script.id}`} aria-label={`Mở ${script.title}`} />}
+        >
+          <ItemContent className="min-w-0 gap-0.5">
+            <ItemTitle className="w-full min-w-0">
+              <span className="truncate">{script.title}</span>
+            </ItemTitle>
+            <span className="truncate text-sm text-muted-foreground">
+              <FirstLine script={script} />
+            </span>
+            <Facts script={script} />
+          </ItemContent>
+          <ChevronRight aria-hidden className="text-muted-foreground" />
+        </Item>
       ))}
     </ItemGroup>
   );
