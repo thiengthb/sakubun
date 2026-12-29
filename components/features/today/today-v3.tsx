@@ -422,14 +422,14 @@ export function TodayV3({
   if (layout === 'b') {
     return (
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-6">
-        <div className="min-w-0 space-y-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {lead}
           {!ready && <WeekSection today={today} />}
           <div className="max-lg:hidden">
             <Forecast forecast={today.forecast} />
           </div>
         </div>
-        <div className="min-w-0 space-y-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <NextSteps steps={steps} />
           <NeedsWork today={today} />
         </div>
@@ -443,7 +443,7 @@ export function TodayV3({
         {lead}
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           <NextSteps steps={steps} />
-          <div className="min-w-0 space-y-6">
+          <div className="flex min-w-0 flex-col gap-6">
             <NeedsWork today={today} />
             <WeekSection today={today} />
           </div>
@@ -454,11 +454,11 @@ export function TodayV3({
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 space-y-6 lg:col-span-8">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
         {lead}
         <NextSteps steps={steps} />
       </div>
-      <div className="min-w-0 space-y-6 lg:col-span-4">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
         <div className="max-lg:hidden">
           <WeekSection today={today} />
         </div>
