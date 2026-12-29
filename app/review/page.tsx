@@ -7,18 +7,11 @@ import { furiganaInApp } from '@/lib/settings/schema';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ReviewPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string>>;
-}) {
-  const q = await searchParams;
+export default async function ReviewPage() {
   const db = await getUserDb();
   const [review, settings] = await Promise.all([getQuickReview(db), getSettings(db)]);
   return (
     <QuickReviewView
-      look={(q.mau ?? 'a') as 'a'}
-      demo={{ index: Number(q.the ?? 0), open: q.mo === '1' }}
       initial={review}
       answer={answerCardAction}
       showFurigana={furiganaInApp(settings.furiganaMode)}

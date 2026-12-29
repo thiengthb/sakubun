@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 import { ActionLink } from '@/components/common/action-link';
 import { Button } from '@/components/tntui/ui/button';
 import { Kbd } from '@/components/tntui/ui/kbd';
-import { Progress } from '@/components/tntui/ui/progress';
 import { useFillWindow } from '@/components/ui/use-fit-rows';
 import { PageShell } from '@/components/layout/page-shell';
 import {
@@ -21,13 +20,7 @@ import { GradeBar, GRADES } from '@/components/features/review/grade-bar';
 import { SessionSummary, type SessionResult } from '@/components/features/review/session-summary';
 import { useGradeQueue } from '@/components/features/review/use-grade-queue';
 import { EmptyState } from '@/components/common/empty-state';
-import {
-  ReviewAnswer,
-  ReviewCard,
-  answerProps,
-  type CardTts,
-  type Look,
-} from '@/components/common/review-card';
+import { ReviewCard, type CardTts } from '@/components/common/review-card';
 import type { CardAnswer, QuickCard, QuickReview } from '@/lib/app/quick-review';
 import { isRemembered } from '@/lib/domain/quick-review';
 import type { ActionResult } from '@/lib/core/action-result';
@@ -135,11 +128,7 @@ export function QuickReviewView({
   answer,
   showFurigana,
   tts,
-  look = 'a',
-  demo,
 }: {
-  look?: Look;
-  demo?: { index: number; open: boolean };
   initial: QuickReview;
   answer: Answer;
   showFurigana: boolean;
@@ -148,23 +137,12 @@ export function QuickReviewView({
   // The session keeps the cards it opened with, so a refresh of the page data mid-session cannot
   // shift the cards under the learner.
   const [{ cards, nextDueAt }] = useState(initial);
-  const [index, setIndex] = useState(demo?.index ?? 0);
+  const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(demo?.open ?? false);
+  const [revealed, setRevealed] = useState(false);
   // A write card's rating from the pad: the grade Enter gives and the one the bar puts first.
   const [suggested, setSuggested] = useState<RatingValue | null>(null);
-  const [results, setResults] = useState<Result[]>(() =>
-    initial.cards
-      .slice(0, demo?.index ?? 0)
-      .map((c, i) => ({
-        itemId: c.itemId,
-        kind: c.kind,
-        expression: c.expression,
-        meaningVi: c.meaningVi,
-        rating: i === 1 ? 1 : 3,
-        intro: false,
-      })),
-  );
+  const [results, setResults] = useState<Result[]>([]);
   // The end-of-session round over the cards missed above; null until it starts.
   const [retry, setRetry] = useState<{
     cards: QuickCard[];
@@ -407,21 +385,14 @@ export function QuickReviewView({
         </span>
       }
       progress={
-        look === 'b' ? (
-          <Progress
-            value={((done ? deck.length : answeredAt) / deck.length) * 100}
-            aria-label="Tiến độ buổi ôn"
-          />
-        ) : (
-          <SessionProgress
-            steps={steps}
-            label={
-              done
-                ? `Thẻ ${cards.length} / ${cards.length}`
-                : `${retry ? 'Làm lại' : 'Thẻ'} ${Math.min(at + 1, deck.length)} / ${deck.length}`
-            }
-          />
-        )
+        <SessionProgress
+          steps={steps}
+          label={
+            done
+              ? `Thẻ ${cards.length} / ${cards.length}`
+              : `${retry ? 'Làm lại' : 'Thẻ'} ${Math.min(at + 1, deck.length)} / ${deck.length}`
+          }
+        />
       }
     >
       {/* Layout C (thien, 2026-11-13): the card and its bar on the left; from 1280px a small panel
@@ -431,11 +402,7 @@ export function QuickReviewView({
           below a short card looked detached); a card taller than the window still keeps it sticky. */}
       <div
         ref={sessionRef}
-        className="flex flex-col xl:grid xl:gap-8"
-        data-look={look}
-        style={{
-          gridTemplateColumns: look === 'c' ? 'minmax(0,1fr) 22rem' : 'minmax(0,1fr) 16rem',
-        }}
+        className="flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8"
       >
         <div className="flex flex-1 flex-col gap-6 md:gap-8">
           <div className="flex flex-1 flex-col xl:flex-none">
@@ -443,8 +410,6 @@ export function QuickReviewView({
               <SessionSummary results={results} nextDueAt={nextDueAt} saved={saved} />
             ) : (
               <ReviewCard
-                look={look}
-                behind={deck.length - at - 1}
                 key={`${practice ? 'retry' : 'main'}-${card.itemId}`}
                 card={card}
                 intro={intro}
@@ -492,15 +457,6 @@ export function QuickReviewView({
           missed={tested.filter((r) => !isRemembered(r.rating)).length}
           left={done ? 0 : deck.length - answeredAt}
         >
-          {look === 'c' &&
-            card &&
-            card.mode !== 'kanji' &&
-            !done &&
-            (revealed || picked || intro) && (
-              <div className="border-t pt-4">
-                <ReviewAnswer {...answerProps(card)} showFurigana={showFurigana} tts={tts} />
-              </div>
-            )}
           {card && !done && (
             <KeyHints
               card={card}

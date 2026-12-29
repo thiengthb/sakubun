@@ -104,7 +104,7 @@ export function SpokenLine({
         key={ci}
         className={cn(
           'transition-colors duration-150 ease-linear motion-reduce:transition-none',
-          start + ci < lit && 'text-accent-brand',
+          start + ci < lit && 'text-selected',
         )}
       >
         {ch}
@@ -117,7 +117,7 @@ export function SpokenLine({
         <rt
           className={cn(
             'transition-colors duration-150 ease-linear motion-reduce:transition-none',
-            start < lit && 'text-accent-brand',
+            start < lit && 'text-selected',
           )}
         >
           {seg.reading}

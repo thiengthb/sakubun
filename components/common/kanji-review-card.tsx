@@ -1,8 +1,8 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
 import { KanjiStrokes } from '@/components/common/kanji-strokes';
 import { KanjiWritePad } from '@/components/common/kanji-write-pad';
+import { CardBack, CardHead } from '@/components/common/review-card-parts';
 import { SpokenLine } from '@/components/common/spoken-line';
 import type { QuickCard } from '@/lib/app/quick-review';
 import { buildFuriganaMarkup } from '@/lib/japanese/furigana';
@@ -51,27 +51,20 @@ export function KanjiReviewCard({
   ].filter((r) => r.value);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline">Kanji</Badge>
-          {card.level && <Badge variant="outline">{card.level}</Badge>}
-          {card.isNew && <Badge variant="secondary">Mới</Badge>}
-        </div>
-        <p className="text-base font-bold">
-          {intro
-            ? 'Chữ mới: nhớ âm Hán Việt và nghĩa'
-            : write
-              ? 'Viết chữ này theo đúng thứ tự nét'
-              : 'Chữ này âm Hán Việt là gì, nghĩa là gì?'}
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 md:gap-6">
+      <CardHead kind="Kanji" level={card.level} isNew={card.isNew}>
+        {intro
+          ? 'Chữ mới: nhớ âm Hán Việt và nghĩa'
+          : write
+            ? 'Viết chữ này theo đúng thứ tự nét'
+            : 'Chữ này âm Hán Việt là gì, nghĩa là gì?'}
+      </CardHead>
 
       {write && !answered ? (
         <div className="flex flex-col items-center gap-4">
           <div className="space-y-1 text-center">
             <p className="text-2xl font-bold">[{card.hanviet}]</p>
-            <p className="text-lg font-semibold">{card.meaningVi}</p>
+            <p className="text-heading">{card.meaningVi}</p>
             {face.cue && (
               <p lang="ja" className="text-2xl" data-slot="kanji-cue">
                 {face.cue}
@@ -104,7 +97,7 @@ export function KanjiReviewCard({
       )}
 
       {answered && (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 shadow-lift-card motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
+        <CardBack>
           {write && suggested && (
             <p className="text-sm text-muted-foreground" data-slot="kanji-suggested">
               Máy chấm:{' '}
@@ -118,7 +111,7 @@ export function KanjiReviewCard({
             </span>
             <span className="sr-only">Âm Hán Việt: </span>[{card.hanviet}]
           </p>
-          <p className="text-lg font-semibold">{card.meaningVi}</p>
+          <p className="text-heading">{card.meaningVi}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             {rows.map((r) => (
               <div key={r.label} className="contents">
@@ -130,7 +123,7 @@ export function KanjiReviewCard({
             ))}
           </dl>
           {face.words.length > 0 && (
-            <div className="space-y-1.5 border-t-2 border-border pt-3">
+            <div className="space-y-1.5 border-t pt-3">
               <p className="text-sm font-semibold">Từ có chữ này</p>
               <ul className="space-y-1.5">
                 {face.words.map((w) => (
@@ -155,7 +148,7 @@ export function KanjiReviewCard({
               </ul>
             </div>
           )}
-        </div>
+        </CardBack>
       )}
     </div>
   );

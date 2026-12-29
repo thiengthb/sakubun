@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, ChevronRight, CircleCheck, FilePen } from 'lucide-react';
 import { ActionLink } from '@/components/common/action-link';
-import { Deck } from '@/components/common/deck';
 import { cn } from '@/components/tntui/lib/cn';
 import { Badge } from '@/components/tntui/ui/badge';
 import {
@@ -91,19 +90,26 @@ function Progressed({ done, left }: { done: number; left: number }) {
 
 /** The face of the card the session opens on, over the edges of the ones behind it. */
 function DeckPeek({ first, total }: { first: NonNullable<Today['first']>; total: number }) {
+  const behind = Math.min(2, total - 1);
   const long = first.expression.length;
   return (
-    <Deck
-      behind={total - 1}
-      aria-hidden
-      lang="ja"
-      className={cn(
-        'grid h-36 place-items-center overflow-hidden px-4 text-center wrap-anywhere md:h-48',
-        long <= 4 ? 'text-jp-hero' : long <= 12 ? 'text-jp-title' : 'text-jp-body',
+    <div className="relative pb-3" aria-hidden>
+      {behind > 1 && (
+        <span className="absolute inset-x-6 bottom-0 h-10 rounded-xl border bg-card dark:bg-background opacity-60" />
       )}
-    >
-      {first.expression}
-    </Deck>
+      {behind > 0 && (
+        <span className="absolute inset-x-3 bottom-1.5 h-10 rounded-xl border bg-card dark:bg-background" />
+      )}
+      <div
+        lang="ja"
+        className={cn(
+          'relative grid h-36 place-items-center overflow-hidden rounded-xl border bg-card dark:bg-background px-4 text-center wrap-anywhere md:h-48',
+          long <= 4 ? 'text-jp-hero' : long <= 12 ? 'text-jp-title' : 'text-jp-body',
+        )}
+      >
+        {first.expression}
+      </div>
+    </div>
   );
 }
 
