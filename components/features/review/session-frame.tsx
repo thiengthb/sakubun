@@ -44,8 +44,8 @@ export function SessionFrame({
 export type Step = 'right' | 'wrong' | 'current' | 'todo';
 
 /**
- * The session's progress, one segment a card: green remembered, red missed, the brand colour for
- * the card on screen. A progressbar for a screen reader, named "Thẻ 3 / 10".
+ * The session's progress, one segment a card: green remembered, red missed, blue for the
+ * card on screen. A progressbar for a screen reader, named "Thẻ 3 / 10".
  */
 export function SessionProgress({ steps, label }: { steps: Step[]; label: string }) {
   const done = steps.filter((s) => s === 'right' || s === 'wrong').length;
@@ -65,7 +65,7 @@ export function SessionProgress({ steps, label }: { steps: Step[]; label: string
             'h-2 flex-1 rounded-full bg-muted',
             step === 'right' && 'bg-ok',
             step === 'wrong' && 'bg-destructive',
-            step === 'current' && 'bg-accent-brand',
+            step === 'current' && 'bg-selected',
           )}
         />
       ))}

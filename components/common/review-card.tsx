@@ -8,8 +8,10 @@ import type { ItemKind } from '@/lib/library/item-kinds';
 import { KanjiReviewCard } from '@/components/common/kanji-review-card';
 import { AnswerOption } from '@/components/common/answer-option';
 import type { Segment } from '@/lib/domain/sentence';
-import { cn } from '@/lib/core/utils';
-import { Badge } from '@/components/ui/badge';
+import { Deck } from '@/components/common/deck';
+import { LeadPanel } from '@/components/common/lead-panel';
+import { cn } from '@/components/tntui/lib/cn';
+import { Badge } from '@/components/tntui/ui/badge';
 import { choiceLabel } from '@/lib/domain/quiz-class';
 import { buildFuriganaMarkup } from '@/lib/japanese/furigana';
 import type { RatingValue } from '@/lib/srs/srs';
@@ -70,7 +72,7 @@ export function Sentence({
         }
         const target =
           s.mark === 'target' &&
-          'font-semibold text-accent-brand underline decoration-2 underline-offset-8';
+          'font-semibold underline decoration-selected decoration-2 underline-offset-8';
         const hide = (hideTarget && s.mark === 'target') || undefined;
         return s.reading ? (
           <ruby key={i} className={cn(target)} data-lookup-hide={hide}>
@@ -115,7 +117,11 @@ export function spokenText(segments: Segment[], fill: string): string {
   return segments.map((s) => (s.mark === 'blank' ? fill : s.text)).join('');
 }
 
+export type Look = 'a' | 'b' | 'c';
+
 export function ReviewCard({
+  look = 'a',
+  behind = 0,
   card,
   intro = false,
   picked,
@@ -126,6 +132,8 @@ export function ReviewCard({
   suggested = null,
   onWritten,
 }: {
+  look?: Look;
+  behind?: number;
   card: QuickCard;
   // Met for the first time: the answer is shown at once, and the card asks nothing.
   intro?: boolean;
@@ -164,132 +172,207 @@ export function ReviewCard({
 
   const translation = answered ? (card.sentence?.translation ?? null) : null;
 
+  const meta = (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant="outline">{card.kind === 'VOCAB' ? 'Từ vựng' : 'Ngữ pháp'}</Badge>
+        {card.level && <Badge variant="outline">{card.level}</Badge>}
+        {card.isNew && <Badge variant="info">Mới</Badge>}
+      </div>
+      <p className="text-heading">
+        {QUESTION[intro ? 'intro' : card.mode === 'flip' && !segments ? 'bare' : card.mode][kind]}
+      </p>
+    </div>
+  );
+  const question = segments ? (
+    <div>
+      {/* The sentence plays when tapped; its button sits left, centred on the first line. A
+          cloze stays silent until answered, since the sentence read aloud would give the
+          answer away. */}
+      <TapToHear
+        active={card.mode === 'flip' || answered}
+        className={cn(
+          'flex items-start justify-center gap-2 py-8 text-2xl leading-loose sm:text-3xl md:py-16',
+          look === 'b' && 'md:py-12',
+          look === 'c' && 'justify-start md:py-10',
+        )}
+      >
+        {(card.mode === 'flip' || answered) && (
+          <span className="flex h-lh shrink-0 items-center">
+            <SpeakButton
+              text={spokenText(segments, fill)}
+              label="Nghe câu"
+              speaker={tts.voiceSpeaker}
+              rate={tts.speechRate}
+            />
+          </span>
+        )}
+        <Sentence
+          segments={segments}
+          fill={card.mode === 'cloze' && answered ? fill : null}
+          showFurigana={showFurigana}
+          lookup
+          hideTarget={!answered}
+        />
+      </TapToHear>
+      {/* Once answered, the translation sits under the sentence it translates. Never before:
+          it would give the answer away. */}
+      {translation && (
+        <p
+          lang="vi"
+          className={cn(
+            '-mt-4 text-center text-muted-foreground md:-mt-10',
+            look === 'b' && 'pb-8 md:-mt-8',
+            look === 'c' && 'text-left md:-mt-6',
+          )}
+        >
+          {translation}
+        </p>
+      )}
+    </div>
+  ) : (
+    // No example sentence yet: the item alone in the middle of the free space.
+    <TapToHear active className="flex flex-col items-center justify-center gap-2 py-8 md:py-16">
+      <SpokenLine
+        text={card.expression}
+        ruby={ruby}
+        showFurigana={showFurigana}
+        speaker={tts.voiceSpeaker}
+        rate={tts.speechRate}
+        label="Nghe"
+        className="text-2xl leading-loose font-semibold sm:text-3xl"
+      />
+      <p className="text-muted-foreground">Mục này chưa có câu ví dụ.</p>
+    </TapToHear>
+  );
+  const option = (choice: { itemId: string; expression: string }, i: number, row = false) => (
+    <AnswerOption
+      key={choice.itemId}
+      row={row}
+      index={i}
+      label={choice.expression}
+      answered={answered}
+      isAnswer={choice.itemId === card.itemId}
+      isPicked={choice.itemId === picked}
+      onPick={() => onPick(choice.itemId)}
+    />
+  );
+  const tiles = card.mode === 'cloze' && (
+    <div
+      // Once answered they move up under the sentence, making room for the answer card
+      // (thien approved this in the U2b review, 2026-11-14).
+      className={cn(
+        'grid gap-3 sm:grid-cols-2',
+        !answered && 'max-sm:mt-auto',
+        look === 'b' && 'dark:[&>button:enabled]:bg-background',
+      )}
+      role="group"
+      aria-label="Chọn đáp án"
+    >
+      {card.choices.map((choice, i) => option(choice, i))}
+    </div>
+  );
+  const answer = answered && (
+    <ReviewAnswer card={card} heading={heading} ruby={ruby} showFurigana={showFurigana} tts={tts} />
+  );
+  const rise = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2';
+
+  if (look === 'b')
+    return (
+      <LeadPanel tone="neutral" className="flex flex-1 flex-col gap-4 p-3 md:p-5">
+        <Deck behind={behind} className="p-4 md:p-6">
+          {meta}
+          {question}
+          {answer && <div className={cn('border-t pt-5', rise)}>{answer}</div>}
+        </Deck>
+        {tiles}
+      </LeadPanel>
+    );
+
+  if (look === 'c')
+    return (
+      <div className="flex flex-1 flex-col gap-4">
+        {meta}
+        {question}
+        {card.mode === 'cloze' && (
+          <div
+            role="group"
+            aria-label="Chọn đáp án"
+            className={cn('divide-y rounded-lg border bg-card', !answered && 'max-sm:mt-auto')}
+          >
+            {card.choices.map((choice, i) => option(choice, i, true))}
+          </div>
+        )}
+        {answer && <div className={cn('rounded-lg bg-muted p-5 xl:hidden', rise)}>{answer}</div>}
+      </div>
+    );
+
   // U2b: the question in the upper part, the four answers at the foot of the screen on a phone,
   // where the thumb is; on a laptop right under the question.
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline">{card.kind === 'VOCAB' ? 'Từ vựng' : 'Ngữ pháp'}</Badge>
-          {card.level && <Badge variant="outline">{card.level}</Badge>}
-          {card.isNew && <Badge variant="secondary">Mới</Badge>}
-        </div>
-        <p className="text-base font-bold">
-          {QUESTION[intro ? 'intro' : card.mode === 'flip' && !segments ? 'bare' : card.mode][kind]}
-        </p>
+      {meta}
+      {question}
+      {tiles}
+      {answer && <div className={cn('rounded-lg border bg-card p-5', rise)}>{answer}</div>}
+    </div>
+  );
+}
+
+/** The back of a card: the item, its meaning, how it is built, and the note. */
+export function ReviewAnswer({
+  card,
+  heading,
+  ruby,
+  showFurigana,
+  tts,
+}: {
+  card: Exclude<QuickCard, { mode: 'kanji' }>;
+  heading: string;
+  ruby: string | null;
+  showFurigana: boolean;
+  tts: CardTts;
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <SpokenLine
+          text={heading}
+          speakText={card.reading ?? card.expression}
+          ruby={heading === card.expression ? ruby : null}
+          showFurigana={showFurigana}
+          speaker={tts.voiceSpeaker}
+          rate={tts.speechRate}
+          label="Nghe"
+          className="text-2xl font-bold"
+        />
+        {card.hanviet && (
+          <span className="text-sm font-medium text-muted-foreground uppercase">
+            <span className="sr-only">Âm Hán Việt: </span>[{card.hanviet}]
+          </span>
+        )}
       </div>
-
-      {segments ? (
-        <div>
-          {/* The sentence plays when tapped; its button sits left, centred on the first line. A
-              cloze stays silent until answered, since the sentence read aloud would give the
-              answer away. */}
-          <TapToHear
-            active={card.mode === 'flip' || answered}
-            className="flex items-start justify-center gap-2 py-8 text-2xl leading-loose sm:text-3xl md:py-16"
-          >
-            {(card.mode === 'flip' || answered) && (
-              <span className="flex h-lh shrink-0 items-center">
-                <SpeakButton
-                  text={spokenText(segments, fill)}
-                  label="Nghe câu"
-                  speaker={tts.voiceSpeaker}
-                  rate={tts.speechRate}
-                />
-              </span>
-            )}
-            <Sentence
-              segments={segments}
-              fill={card.mode === 'cloze' && answered ? fill : null}
-              showFurigana={showFurigana}
-              lookup
-              hideTarget={!answered}
-            />
-          </TapToHear>
-          {/* Once answered, the translation sits under the sentence it translates. Never before:
-              it would give the answer away. */}
-          {translation && (
-            <p lang="vi" className="-mt-4 text-center text-muted-foreground md:-mt-10">
-              {translation}
-            </p>
-          )}
-        </div>
-      ) : (
-        // No example sentence yet: the item alone in the middle of the free space, unframed; only
-        // the answer below is a card.
-        <TapToHear active className="flex flex-col items-center justify-center gap-2 py-8 md:py-16">
-          <SpokenLine
-            text={card.expression}
-            ruby={ruby}
-            showFurigana={showFurigana}
-            speaker={tts.voiceSpeaker}
-            rate={tts.speechRate}
-            label="Nghe"
-            className="text-2xl leading-loose font-semibold sm:text-3xl"
-          />
-          <p className="text-muted-foreground">Mục này chưa có câu ví dụ.</p>
-        </TapToHear>
+      <p className="text-heading">{card.meaningVi}</p>
+      {card.structure && (
+        <p>
+          <span className="text-muted-foreground">Cấu trúc</span>{' '}
+          <span lang="ja">{card.structure}</span>
+        </p>
       )}
-
-      {card.mode === 'cloze' && (
-        <div
-          // Once answered they move up under the sentence, making room for the answer card
-          // (thien approved this in the U2b review, 2026-11-14).
-          className={cn('grid gap-3 sm:grid-cols-2', !answered && 'max-sm:mt-auto')}
-          role="group"
-          aria-label="Chọn đáp án"
-        >
-          {card.choices.map((choice, i) => {
-            const isAnswer = choice.itemId === card.itemId;
-            const isPicked = choice.itemId === picked;
-            return (
-              <AnswerOption
-                key={choice.itemId}
-                index={i}
-                label={choice.expression}
-                answered={answered}
-                isAnswer={isAnswer}
-                isPicked={isPicked}
-                onPick={() => onPick(choice.itemId)}
-              />
-            );
-          })}
-        </div>
-      )}
-
-      {answered && (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 shadow-lift-card motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <SpokenLine
-              text={heading}
-              speakText={card.reading ?? card.expression}
-              ruby={heading === card.expression ? ruby : null}
-              showFurigana={showFurigana}
-              speaker={tts.voiceSpeaker}
-              rate={tts.speechRate}
-              label="Nghe"
-              className="text-2xl font-bold"
-            />
-            {card.hanviet && (
-              <span className="text-base font-semibold text-muted-foreground uppercase">
-                <span className="sr-only">Âm Hán Việt: </span>[{card.hanviet}]
-              </span>
-            )}
-          </div>
-          <p className="text-lg font-semibold">{card.meaningVi}</p>
-          {card.structure && (
-            <p>
-              <span className="font-semibold">Cấu trúc</span>{' '}
-              <span lang="ja">{card.structure}</span>
-            </p>
-          )}
-          {card.note && (
-            <p className="rounded-sm bg-warn-wash px-3 py-2">
-              <span className="font-semibold">Lưu ý</span> {card.note}
-            </p>
-          )}
-        </div>
+      {card.note && (
+        <p className="rounded-lg bg-warn-wash px-3 py-2">
+          <span className="font-semibold">Lưu ý</span> {card.note}
+        </p>
       )}
     </div>
   );
+}
+
+/** What the back of a card needs, worked out the same way wherever it is shown. */
+export function answerProps(card: Exclude<QuickCard, { mode: 'kanji' }>) {
+  return {
+    card,
+    heading: card.kind === 'VOCAB' && card.reading ? card.reading : choiceLabel(card.expression),
+    ruby: buildFuriganaMarkup(card.expression, card.reading),
+  };
 }
