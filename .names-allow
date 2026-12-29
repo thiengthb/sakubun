@@ -1,0 +1,4 @@
+# Names allowed even though they look Vietnamese, see scripts/check-names.mjs. One word or path per line, reason after #.
+kho # the name of the library screen in the app
+due # English: due-cell.tsx
+ga # the Japanese particle が in a screenshot name

@@ -1,7 +1,7 @@
 # Kế hoạch K7: đưa kịch bản lên Kho chung
 
 - Ngày: 2026-10-31. Duyệt: thien, 2026-10-31 12:33 ("theo đề xuất", cả bốn điều bên dưới).
-- Gốc: hàng K7 trong `docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md` ("Publish scripts to kho chung", rủi ro high).
+- Gốc: hàng K7 trong `docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md` ("Publish scripts to kho chung", rủi ro high).
   Bản thảo cho thien: https://claude.ai/artifact/1UrHuwSSXrdZXw1ZhqXEqU
 
 ## Tóm tắt

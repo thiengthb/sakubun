@@ -2,7 +2,7 @@
 
 - Ngày: 2026-10-31. Duyệt: thien, 2026-10-31 03:48 ("theo đề xuất"): không lưu buổi nhập vai, mặc định theo kịch
   bản (nói "tự do" thì AI ứng biến trong cùng cảnh), có nút chép câu nhờ trên web.
-- Gốc: hàng K8 trong `docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md` ("MCP nhập vai theo kịch bản (AI đóng một
+- Gốc: hàng K8 trong `docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md` ("MCP nhập vai theo kịch bản (AI đóng một
   vai, người học đóng vai kia)", rủi ro high). Bản thảo cho thien: https://claude.ai/artifact/3NNxDPxZQR2FxtJEVHCzJH
 
 ## Người học dùng thế nào

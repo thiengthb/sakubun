@@ -1,7 +1,7 @@
 # Kế hoạch C: làm lại Ôn nhanh
 
 - Ngày: 2026-10-28. Duyệt: thien, 2026-10-28 (trả lời ba câu hỏi, phần còn lại theo đề xuất; xem cuối file).
-- Phần C của `docs/plans/2026-10-27-phase-8-kaiwa-kho-chung.md`.
+- Phần C của `docs/plans/2026-10-27-phase-8-kaiwa-shared-library.md`.
 - Lời thien (2026-10-27): "đáp án chưa có phần dịch, các câu ngữ pháp nên đưa thành các câu ví dụ thì hay hơn, để
   người dùng biết trường hợp sử dụng của nó. Cần một sự cải thiện sâu hơn cho phần ôn nhanh." Và về cơ chế quiz gộp từ
   WordQuiz: "muốn làm kĩ các phần cơ chế của nó, hiện tại chưa kiểm soát kĩ lắm nên còn một vài chỗ hơi off".
