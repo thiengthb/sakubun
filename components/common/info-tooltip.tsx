@@ -65,7 +65,7 @@ export function InfoTooltip({
           className,
         )}
       >
-        <Info className="size-3.5" />
+        <Info className="icon-outline size-3.5" />
       </button>
     </TapTooltip>
   );

@@ -72,7 +72,7 @@ export function ItemDetailDialog({
               {enrichment ? (
                 <Sparkles className="size-3.5 text-accent-brand" aria-hidden />
               ) : (
-                <Info className="size-3.5" aria-hidden />
+                <Info className="icon-outline size-3.5" aria-hidden />
               )}
             </button>
           ) : (
