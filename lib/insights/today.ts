@@ -28,6 +28,8 @@ const FORECAST_DAYS = 14;
 
 export interface Today {
   hero: TodayHero;
+  /** The card Ôn nhanh opens on, shown face up on the lead area; null when none is ready. */
+  first: { expression: string; kind: string; reading: string | null } | null;
   streak: Streak;
   week: WeekDay[];
   /** Grammar already studied whose card still needs work in any part (the "thẻ còn thiếu" row). */
@@ -69,6 +71,7 @@ export async function getToday(db: UserDb, now: Date = new Date()): Promise<Toda
   const reviewedAt = logs.map((l) => l.reviewedAt);
   const dayStart = studyDayStart(now, settings.dayCutoffHour).getTime();
   const ready = countReady(queue.cards);
+  const first = queue.cards[0];
   return {
     hero: todayHero({
       libraryEmpty: items === 0,
@@ -85,6 +88,9 @@ export async function getToday(db: UserDb, now: Date = new Date()): Promise<Toda
       secPerCard: secondsPerCard(reviewedAt),
       nextDueAt: queue.nextDueAt,
     }),
+    first: first
+      ? { expression: first.expression, kind: first.kind, reading: first.reading }
+      : null,
     streak,
     week: studyWeek(reviewedAt, now, settings.dayCutoffHour),
     missingExamples: grammar.filter((g) =>

@@ -232,12 +232,13 @@ describe('component standards', () => {
     expect(offenders, `Write [{...hanviet}]:\n${offenders.join('\n')}`).toEqual([]);
   });
 
-  it('the open page in the sidebar has a grey edge; only its words are orange', () => {
-    // thien, Ôn nhanh round 2 (2026-10-25): the orange edge was too loud beside the user card.
+  it('the open page in the sidebar is a grey row in ink, no brand colour', () => {
+    // thien, tntui sidebar round (2026-12-29, tntui docs/taste.md): grey won over blue and over the
+    // raised card this app had since 2026-10-25. Orange is for the one main button of a screen.
     const src = readFileSync('components/ui/sidebar.tsx', 'utf8');
     const active = [...src.matchAll(/data-active:[\w-]+/g)].map((m) => m[0]);
-    expect(active).toContain('data-active:border-border');
-    expect(active).toContain('data-active:text-accent-brand');
-    expect(active.filter((c) => /border-(?!border)|shadow-lift-(?!card)/.test(c))).toEqual([]);
+    expect(active).toContain('data-active:bg-sidebar-accent');
+    expect(active).toContain('data-active:text-sidebar-accent-foreground');
+    expect(active.filter((c) => /accent-brand|primary|shadow-/.test(c))).toEqual([]);
   });
 });
