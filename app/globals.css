@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '@fontsource-variable/onest';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-sans);
+  --font-sans: 'Onest Variable', 'Onest', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   /* Japanese reads in the device's own Japanese font (UI v2 plan, type roles): Onest has no kana or
@@ -69,8 +70,8 @@
   --color-control-edge: var(--control-edge);
   --color-field: var(--field);
   --color-press: var(--press);
-  --shadow-lift: 0 2px 0 var(--control-edge);
-  --shadow-lift-primary: 0 2px 0 var(--press);
+  --shadow-lift: var(--lift);
+  --shadow-lift-primary: var(--lift-primary);
   --shadow-lift-chosen: 0 2px 0 var(--chosen-lift);
   --shadow-lift-destructive: 0 2px 0 var(--destructive-press);
   --shadow-lift-card: 0 2px 0 var(--border);
@@ -101,6 +102,8 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  /* tntui says 700. Kept at 600 until every screen is on tntui: 23 screens still write font-bold and
+     thien finds heavier text in cards and chips too loud (docs/ui-standard.md › Chữ). */
   --font-weight-bold: 600;
   --font-weight-extrabold: 700;
   --container-prose: 68ch;
@@ -131,6 +134,25 @@
   --text-title2--line-height: 1.25;
   --text-title1--line-height: 1.18;
   --text-large-title--line-height: 1.08;
+  --radius-control: 0.5rem;
+  --radius-card: 0.5rem;
+  --radius-3xl: 0.5rem;
+  --radius-4xl: 0.5rem;
+  --spacing-control: var(--control-h);
+  --spacing-control-x: var(--control-px);
+  --spacing-gutter: var(--page-gutter);
+  --spacing-page-top: var(--page-top);
+  --shadow: var(--shadow-3);
+  --shadow-xs: var(--shadow-1);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-3);
+  --shadow-lg: var(--shadow-3);
+  --shadow-xl: var(--shadow-3);
+  --shadow-2xl: var(--shadow-3);
+  --container-page: 72rem;
+  --color-selected-foreground: var(--selected-foreground);
+  --color-selected-wash: var(--selected-wash);
+  --color-selected: var(--selected);
 }
 
 :root {
@@ -154,7 +176,7 @@
   --destructive-foreground: oklch(1 0 95);
   --border: oklch(0.909 0.01 94);
   --input: oklch(0.65 0.01 96);
-  --ring: oklch(0.527 0.1375 39);
+  --ring: oklch(0.191 0.002 107);
   --accent-brand: oklch(0.527 0.1375 39);
   /* The hover lookup's underline and open word (components/common/word-lookup.tsx). */
   --lookup-mark: oklch(0.512 0.008 97 / 0.7);
@@ -183,14 +205,14 @@
   --destructive-press: color-mix(in oklab, var(--destructive) 70%, black);
   --sidebar: oklch(0.9485 0.011 95);
   --sidebar-foreground: oklch(0.191 0.002 107);
-  --sidebar-primary: oklch(0.672 0.131 39);
-  --sidebar-primary-foreground: oklch(0.191 0.002 107);
+  --sidebar-primary: oklch(0.191 0.002 107);
+  --sidebar-primary-foreground: oklch(1 0 95);
   --sidebar-accent: oklch(0.912 0.014 94);
   --sidebar-accent-foreground: oklch(0.191 0.002 107);
   --sidebar-border: oklch(0.909 0.01 94);
-  --sidebar-ring: oklch(0.527 0.1375 39);
-  --chart-1: oklch(0.527 0.1375 39);
-  --chart-2: oklch(0.51 0.13 245);
+  --sidebar-ring: oklch(0.191 0.002 107);
+  --chart-1: oklch(0.51 0.13 245);
+  --chart-2: oklch(0.527 0.1375 39);
   --chart-3: oklch(0.496 0.122 155);
   --chart-4: oklch(0.514 0.105 85);
   --chart-5: oklch(0.538 0.2 20);
@@ -201,6 +223,30 @@
     0 2px 4px -1px oklch(0.191 0.002 107 / 0.06), 0 12px 32px -12px oklch(0.191 0.002 107 / 0.16);
   --shadow-4:
     0 4px 8px -2px oklch(0.191 0.002 107 / 0.08), 0 24px 56px -16px oklch(0.191 0.002 107 / 0.22);
+  --selected: oklch(0.51 0.13 245);
+  --selected-wash: oklch(0.93 0.018 230);
+  --selected-foreground: oklch(1 0 95);
+  --p-motion-duration-instant: 0ms;
+  --p-motion-duration-fast: 120ms;
+  --p-motion-duration-base: 200ms;
+  --p-motion-duration-slow: 320ms;
+  --p-motion-duration-deliberate: 480ms;
+  --p-motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --p-motion-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --p-motion-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --p-motion-easing-overshoot: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --p-motion-easing-decelerate: cubic-bezier(0.32, 0.72, 0, 1);
+  --control-h: 2.25rem;
+  --control-h-lg: 2.75rem;
+  --control-px: 0.75rem;
+  --page-gutter: 1rem;
+  --page-top: 1.5rem;
+  --btn-primary-bg: var(--primary);
+  --btn-primary-bg-hover: color-mix(in oklch, var(--primary) 88%, black);
+  --btn-primary-bg-active: color-mix(in oklch, var(--primary) 78%, black);
+  --edge: 2px;
+  --lift: 0 2px 0 var(--border);
+  --lift-primary: 0 2px 0 var(--press);
 }
 
 .dark {
@@ -222,7 +268,7 @@
   --destructive-foreground: oklch(0.191 0.002 107);
   --border: oklch(0.36 0.004 107);
   --input: oklch(0.62 0.008 100);
-  --ring: oklch(0.731 0.13 42);
+  --ring: oklch(0.982 0.005 95);
   --accent-brand: oklch(0.731 0.13 42);
   --lookup-mark: oklch(0.718 0.008 97 / 0.7);
   --lookup-open: oklch(0.731 0.13 42 / 0.2);
@@ -246,14 +292,14 @@
   --field: oklch(0.235 0.003 107);
   --sidebar: oklch(0.236 0.002 68);
   --sidebar-foreground: oklch(0.982 0.005 95);
-  --sidebar-primary: oklch(0.672 0.131 39);
+  --sidebar-primary: oklch(0.982 0.005 95);
   --sidebar-primary-foreground: oklch(0.191 0.002 107);
   --sidebar-accent: oklch(0.325 0.004 107);
   --sidebar-accent-foreground: oklch(0.982 0.005 95);
   --sidebar-border: oklch(0.36 0.004 107);
-  --sidebar-ring: oklch(0.731 0.13 42);
-  --chart-1: oklch(0.731 0.13 42);
-  --chart-2: oklch(0.715 0.13 245);
+  --sidebar-ring: oklch(0.982 0.005 95);
+  --chart-1: oklch(0.715 0.13 245);
+  --chart-2: oklch(0.731 0.13 42);
   --chart-3: oklch(0.702 0.14 155);
   --chart-4: oklch(0.72 0.13 88);
   --chart-5: oklch(0.761 0.14 20);
@@ -261,20 +307,9 @@
   --shadow-2: 0 1px 2px 0 oklch(0 0 0 / 0.4), 0 8px 24px -12px oklch(0 0 0 / 0.6);
   --shadow-3: 0 2px 4px -1px oklch(0 0 0 / 0.45), 0 12px 32px -12px oklch(0 0 0 / 0.65);
   --shadow-4: 0 4px 8px -2px oklch(0 0 0 / 0.5), 0 24px 56px -16px oklch(0 0 0 / 0.7);
-}
-
-/* Motion primitives from the thienui theme item (theme-claude). */
-:root {
-  --p-motion-duration-instant: 0ms;
-  --p-motion-duration-fast: 120ms;
-  --p-motion-duration-base: 200ms;
-  --p-motion-duration-slow: 320ms;
-  --p-motion-duration-deliberate: 480ms;
-  --p-motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --p-motion-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --p-motion-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
-  --p-motion-easing-overshoot: cubic-bezier(0.2, 1.4, 0.4, 1);
-  --p-motion-easing-decelerate: cubic-bezier(0.32, 0.72, 0, 1);
+  --selected: oklch(0.715 0.13 245);
+  --selected-wash: oklch(0.323 0.024 243);
+  --selected-foreground: oklch(0.191 0.002 107);
 }
 
 /* The phone's tab bar (components/layout/bottom-nav.tsx) is fixed over the foot of the page. While
@@ -311,16 +346,99 @@
       min-width: 44px;
       min-height: 44px;
     }
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-sub-trigger'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item'],
+    [data-slot='context-menu-item'],
+    [data-slot='context-menu-sub-trigger'],
+    [data-slot='context-menu-checkbox-item'],
+    [data-slot='context-menu-radio-item'],
+    [data-slot='menubar-item'],
+    [data-slot='menubar-sub-trigger'],
+    [data-slot='menubar-checkbox-item'],
+    [data-slot='menubar-radio-item'],
+    [data-slot='select-item'],
+    [data-slot='native-select-option'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item'],
+    [data-slot='accordion-trigger'],
+    [data-slot='sidebar-menu-button'],
+    [data-slot='sidebar-menu-sub-button'] {
+      min-height: 44px;
+    }
+    [data-slot='radio-group'] > :not([data-slot$='-item'], input),
+    [data-slot='checkbox-group'] > :not([data-slot$='-item'], input) {
+      min-height: 44px;
+    }
+  }
+  * {
+    border-color: var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    --radius-concentric: max(0px, calc(var(--radius-outer, 0.5rem) - var(--pad, 0px)));
+  }
+  svg:is(
+      .lucide-circle-check,
+      .lucide-circle-x,
+      .lucide-circle-alert,
+      .lucide-triangle-alert,
+      .lucide-info
+    ):not(.icon-outline) {
+    fill: currentColor;
+  }
+  svg:is(
+      .lucide-circle-check,
+      .lucide-circle-x,
+      .lucide-circle-alert,
+      .lucide-triangle-alert,
+      .lucide-info
+    ):not(.icon-outline)
+    > :not(:first-child) {
+    fill: none;
+    stroke: var(--background);
+    stroke-width: 2.5;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='sheet-content'] {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+  [data-slot='sheet-content']:is([data-side='left'], [data-side='right']) {
+    max-height: none;
+  }
+  [data-slot='popover-content'] {
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+  /* Borders, scrollbar colours, body, focus ring and reduced motion come from the tntui theme above. */
   html {
     @apply font-sans;
   }
@@ -330,10 +448,6 @@
     font-family: var(--font-jp);
   }
 
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
   @supports selector(::-webkit-scrollbar) {
     *::-webkit-scrollbar {
       width: 8px;
@@ -348,17 +462,6 @@
     }
     *::-webkit-scrollbar-thumb:hover {
       background: var(--muted-foreground);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 
@@ -605,5 +708,15 @@
     animation: none;
     stroke-dashoffset: 0;
     opacity: 1;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --control-h: 1.875rem;
+    --control-h-lg: 2.25rem;
+    --control-px: 0.625rem;
+    --page-gutter: 2rem;
+    --page-top: 2.5rem;
   }
 }

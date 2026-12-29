@@ -8,6 +8,7 @@ type Db = typeof import('@/lib/db/db');
 let P: typeof import('@/lib/library/practice');
 let R: typeof import('@/lib/app/record-review');
 let T: typeof import('@/lib/insights/today');
+let Q: typeof import('@/lib/app/queue');
 let S: typeof import('@/lib/insights/streak');
 let prisma: Db['prisma'];
 let db: UserDb;
@@ -16,6 +17,7 @@ beforeAll(async () => {
   P = await import('@/lib/library/practice');
   R = await import('@/lib/app/record-review');
   T = await import('@/lib/insights/today');
+  Q = await import('@/lib/app/queue');
   S = await import('@/lib/insights/streak');
   ({ prisma } = await import('@/lib/db/db'));
   db = (await import('@/lib/db/user-db')).userDb(await createTestUser(prisma, 'learner'));
@@ -94,6 +96,7 @@ describe('getToday reads what the Hôm nay page shows', () => {
     await db.srsState.update({ where: { itemId: item.itemId }, data: { due: new Date(0) } });
     const t = await T.getToday(db);
     expect(t.hero).toMatchObject({ kind: 'ready', due: 1, resume: true, reviewedToday: 1 });
+    expect(t.settledToday).toBe(0); // it waits again, so it is not done
     expect(t.missed).toEqual([{ itemId: item.itemId, expression: 'TODAY_hard', misses: 3 }]);
   });
 
@@ -105,9 +108,23 @@ describe('getToday reads what the Hôm nay page shows', () => {
     await review(item.itemId, 3);
     const t = await T.getToday(db);
     expect(t.hero).toMatchObject({ kind: 'ready', resume: true, reviewedToday: 1 });
+    expect(t.settledToday).toBe(1);
   });
 
-  it('counts grammar studied without an example, and the cards due in the next 14 days', async () => {
+  it('names the card Ôn nhanh opens on, and none when nothing is ready', async () => {
+    await reset();
+    const item = await grammar('TODAY_first');
+    const queue = await Q.getQueue(db, new Date(), undefined, { kanji: true, introduce: false });
+    expect((await T.getToday(db)).first?.expression).toBe(queue.cards[0].expression);
+    await review(item.itemId, 3);
+    await db.srsState.update({
+      where: { itemId: item.itemId },
+      data: { due: new Date(Date.now() + 2 * 86_400_000) },
+    });
+    expect((await T.getToday(db)).first).toBeNull();
+  });
+
+  it('counts grammar studied without an example', async () => {
     await reset();
     const item = await grammar('TODAY_bare');
     await review(item.itemId, 3);
@@ -117,6 +134,5 @@ describe('getToday reads what the Hôm nay page shows', () => {
     });
     const t = await T.getToday(db);
     expect(t.missingExamples).toBe(1);
-    expect(t.forecast.reduce((s, d) => s + d.count, 0)).toBe(1);
   });
 });

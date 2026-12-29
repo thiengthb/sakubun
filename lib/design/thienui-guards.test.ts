@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadRegistry, runPatternLock } from '@/tooling/thienui-guards/src/pattern-lock.mjs';
 
 import { countViolations, overDebt, shrinkDebt, staleDebt, type Debt } from './thienui-debt';
+import { isVendored } from './vendored';
 
 // The thienui design rules (tooling/thienui-guards, vendored from the thienui registry) run here, in
 // `npm test`, so CI enforces them. sakubun predates them, so the violations that existed when they
@@ -19,20 +20,21 @@ const LOWER = `UPDATE_THIENUI_DEBT=1 npx vitest run lib/design/thienui-guards.te
 const registry = loadRegistry('tooling/thienui-guards/ui-patterns.json');
 // ButtonLink (components/ui/button.tsx) is a Button drawn as a link, since Base UI keeps links out
 // of Button; DropdownMenuLinkItem is the same for a menu item. A rule that watches the one watches
-// the other too, or moving a link off `asChild` would hide it from the rule.
-const LINK_TWINS: Record<string, string> = {
-  Button: 'ButtonLink',
-  DropdownMenuItem: 'DropdownMenuLinkItem',
+// the other too, or moving a link off `asChild` would hide it from the rule. ActionLink is the tntui twin.
+const LINK_TWINS: Record<string, string[]> = {
+  Button: ['ButtonLink', 'ActionLink'],
+  DropdownMenuItem: ['DropdownMenuLinkItem'],
 };
 for (const pattern of registry.patterns) {
   const check = pattern.check as { inside?: string[]; tags?: string[] } | undefined;
   for (const key of ['inside', 'tags'] as const) {
-    for (const [tag, twin] of Object.entries(LINK_TWINS)) {
-      if (check?.[key]?.includes(tag)) check[key] = [...check[key], twin];
+    for (const [tag, twins] of Object.entries(LINK_TWINS)) {
+      if (check?.[key]?.includes(tag)) check[key] = [...check[key], ...twins];
     }
   }
 }
 const result = runPatternLock('.', registry);
+for (const p of result.byPattern) p.violations = p.violations.filter((v) => !isVendored(v.file));
 const found = countViolations(result.byPattern);
 const record = JSON.parse(readFileSync(DEBT_FILE, 'utf8')) as { $doc: string; debt: Debt };
 

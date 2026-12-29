@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isVendored } from './vendored';
 
 const SKIP_DIRS = new Set(['node_modules', 'generated', '.next']);
 
@@ -50,7 +51,7 @@ function scan(re: RegExp): string[] {
   for (const root of ['app', 'components']) {
     for (const file of walk(root)) {
       const path = rel(file);
-      if (path.endsWith('.test.tsx') || path.endsWith('.test.ts')) continue;
+      if (path.endsWith('.test.tsx') || path.endsWith('.test.ts') || isVendored(path)) continue;
       const isAllow = allowed(path);
       const lines = readFileSync(file, 'utf8').split('\n');
       lines.forEach((line, i) => {

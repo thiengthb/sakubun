@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Button, ButtonLink } from '@/components/ui/button';
+import { ActionLink } from '@/components/common/action-link';
 import { LeadPanel } from '@/components/common/lead-panel';
+import { Button } from '@/components/tntui/ui/button';
 import { useServerAction } from '@/components/common/use-server-action';
 import { startAtLevelAction } from '@/app/actions';
 import { JLPT_LEVELS } from '@/lib/settings/schema';
@@ -29,8 +30,8 @@ export function LevelPick({
     onSuccess: () => router.refresh(),
   });
   return (
-    <LeadPanel aria-label="Hôm nay">
-      <p className="text-sm font-medium text-accent-brand">Bắt đầu</p>
+    <LeadPanel tone="neutral" aria-label="Hôm nay">
+      <p className="text-sm font-medium text-muted-foreground">Bắt đầu</p>
       <h2 className="mt-1 text-title">Bạn đang học cấp nào?</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Sakubun lấy ngữ pháp, từ vựng và kanji của cấp đó từ Kho chung. Đổi lại được ở Cài đặt.
@@ -59,18 +60,18 @@ export function LevelPick({
           : 'N5 là mới bắt đầu, N1 là cao nhất. Muốn tự chọn từng mẫu thì mở Kho chung.'}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <ButtonLink href="/library" variant="ghost" size="sm">
-          Mở Kho chung <ArrowRight aria-hidden />
-        </ButtonLink>
+        <ActionLink href="/library" variant="ghost" size="sm">
+          Mở Kho chung <ArrowRight data-icon="inline-end" aria-hidden />
+        </ActionLink>
         {!connected && (
-          <ButtonLink href="/settings?tab=guide" variant="ghost" size="sm">
-            Kết nối Claude để luyện dịch <ArrowRight aria-hidden />
-          </ButtonLink>
+          <ActionLink href="/settings?tab=guide" variant="ghost" size="sm">
+            Kết nối Claude để luyện dịch <ArrowRight data-icon="inline-end" aria-hidden />
+          </ActionLink>
         )}
         {kanjiWaiting > 0 && (
           <Link
             href="/review"
-            className="inline-flex min-h-7 items-center text-sm text-accent-brand hover:underline"
+            className="inline-flex min-h-7 items-center text-sm font-medium underline-offset-4 hover:underline"
           >
             {kanjiWaiting} thẻ kanji đang chờ ở Ôn nhanh
           </Link>

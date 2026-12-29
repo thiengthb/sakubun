@@ -1,14 +1,7 @@
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/layout/page-shell';
 import { LiveRefresh } from '@/components/layout/live-refresh';
-import {
-  ForecastMini,
-  NeedsWork,
-  NextSteps,
-  TodayHero,
-  WeekStrip,
-  type RowLink,
-} from '@/components/features/today/today-view';
+import { TodayView, type StepLink } from '@/components/features/today/today-view';
 import { LevelPick } from '@/components/features/today/level-pick';
 import { getToday } from '@/lib/insights/today';
 import { APP_TIME_ZONE } from '@/lib/core/format';
@@ -38,7 +31,7 @@ function greeting(now: Date): string {
 
 // Each row points at where that practice starts. Translation needs an AI app, so until one is
 // connected its row leads to the guide instead (U3d; it replaces the banner above the page).
-function nextSteps(connected: boolean): RowLink[] {
+function nextSteps(connected: boolean): StepLink[] {
   return [
     connected
       ? {
@@ -99,21 +92,7 @@ export default async function TodayPage() {
       width="wide"
     >
       <LiveRefresh />
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
-          <TodayHero hero={today.hero} now={now} />
-          <NextSteps rows={nextSteps(connected)} />
-        </div>
-        <div className="space-y-4 lg:col-span-4">
-          <div className="max-lg:hidden">
-            <WeekStrip week={today.week} streak={today.streak} />
-          </div>
-          <NeedsWork today={today} />
-          <div className="max-lg:hidden">
-            <ForecastMini forecast={today.forecast} />
-          </div>
-        </div>
-      </div>
+      <TodayView today={today} steps={nextSteps(connected)} now={now} />
     </PageShell>
   );
 }

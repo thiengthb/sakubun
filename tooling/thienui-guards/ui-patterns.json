@@ -433,7 +433,8 @@
         ]
       },
       "allow": {
-        "**/registry/shells/bottom-nav.tsx": "Thanh điều hướng dưới trên điện thoại là chỗ DUY NHẤT icon đứng một mình không có chữ đi kèm, nên nó dùng 20px để tự đọc được ở khoảng cách một sải tay. Cỡ đó nằm trong component, chỗ gọi không chọn."
+        "**/registry/shells/bottom-nav.tsx": "Thanh điều hướng dưới trên điện thoại là chỗ DUY NHẤT icon đứng một mình không có chữ đi kèm, nên nó dùng 20px để tự đọc được ở khoảng cách một sải tay. Cỡ đó nằm trong component, chỗ gọi không chọn.",
+        "components/layout/bottom-nav.tsx": "Bản của sakubun của registry/shells/bottom-nav.tsx, cùng lý do: icon đứng một mình, không có chữ đi kèm."
       }
     },
     {

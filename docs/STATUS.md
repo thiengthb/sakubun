@@ -1,6 +1,6 @@
 # Tiến độ
 
-Cập nhật lần cuối: 2026-11-19 · Claude nick tnt628 (project Sakubun, kế hoạch tìm bằng vẽ kanji) · Trang tiến độ: https://claude.ai/artifact/GmergauKMVF2n9HT3WSfxo
+Cập nhật lần cuối: 2026-12-29 · Claude (project tntui, đưa tntui vào app) · Trang tiến độ: https://claude.ai/artifact/GmergauKMVF2n9HT3WSfxo
 
 Cho mọi nick Claude, Codex và thien biết project đang ở đâu. Lịch sử ở git và PR. Tối đa 40 dòng, 3 việc chờ thien.
 
@@ -23,6 +23,7 @@ bảng nhỏ phải, giữ sidebar và thanh tab): U2a xong (#291, 14/11), U2b�
 | Đóng câu hỏi nghiên cứu | #289          | 13/11 | Chỉ tài liệu, chờ thien merge             |
 | Bản tóm tắt hai nick    | #296          | 13/11 | Tạm, của nick kia; đóng khi thien so xong |
 | KD2 Khung vẽ kanji      | #341 (merge)  | 19/11 | thien vẽ thử 20 chữ trên app thật         |
+| Hôm nay lên tntui       | #345          | 29/12 | thien merge; sau đó tới các màn khác      |
 | KN Điều hướng Kho       | #343          | 19/11 | thien chọn C; làm KN1                     |
 
 ## Việc tiếp theo
