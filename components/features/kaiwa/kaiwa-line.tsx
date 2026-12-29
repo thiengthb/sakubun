@@ -1,15 +1,17 @@
 import { SpokenLine } from '@/components/common/spoken-line';
-import { LIST_CARD } from '@/components/common/list-card';
 import type { Turn } from '@/lib/kaiwa/layout';
 import { plainJapanese, type ScriptLine } from '@/lib/kaiwa/parse';
-import { cn } from '@/lib/core/utils';
+import { cn } from '@/components/tntui/lib/cn';
+import { Avatar, AvatarFallback } from '@/components/tntui/ui/avatar';
 
 // A script line with the furigana to show (worked out on save, or the author's own, K4).
+export type Look = 'a' | 'b' | 'c';
+
 export type RubyLine = ScriptLine & { ruby: string };
 
 // The bubble's fill, by tone (lib/kaiwa/layout.ts): the learner in the brand tint, each other
 // speaker in a neutral of their own (grey, blue grey, beige), apart in light and dark (thien, 7.4).
-const BUBBLE_TONES = ['bg-accent-brand/10', 'bg-muted', 'bg-info-wash', 'bg-warn-wash'];
+const BUBBLE_TONES = ['bg-selected-wash', 'bg-muted', 'bg-warn-wash', 'border bg-card'];
 
 // One line of a script, read as a chat (thien, 2026-10-27; view redo 7.4e): the learner's lines in
 // tinted bubbles on the left, the others' on the right, the scene centred between them, and a
@@ -17,6 +19,7 @@ const BUBBLE_TONES = ['bg-accent-brand/10', 'bg-muted', 'bg-info-wash', 'bg-warn
 // chat, and the speaker button stands beside the bubble on its empty side, as in Messenger: pale
 // until the mouse is on the line. Every sentence has the shared word lookup (7.4b).
 export function KaiwaLine({
+  look = 'a',
   turn,
   showMeaning,
   showFurigana,
@@ -33,6 +36,7 @@ export function KaiwaLine({
   speechRate,
   speak = true,
 }: {
+  look?: Look;
   turn: Turn<RubyLine>;
   showMeaning: boolean;
   showFurigana: boolean;
@@ -73,14 +77,80 @@ export function KaiwaLine({
   const meaning = line.translation && showMeaning && (
     <p className="text-sm text-muted-foreground">{line.translation}</p>
   );
-  const ring = selected && 'ring-2 ring-ring/60';
+  const ring = selected && 'ring-2 ring-selected';
+
+  if (look === 'c') {
+    const mine = turn.kind === 'speech' && turn.side === 'mine';
+    const speech = turn.kind === 'speech';
+    return (
+      <li
+        data-slot="kaiwa-line"
+        data-row={line.row}
+        data-kind={turn.kind === 'scene' ? 'scene' : undefined}
+        data-side={speech ? turn.side : undefined}
+        className={cn(
+          'group/line flex items-start gap-3 px-3 py-3 first:rounded-t-lg last:rounded-b-lg md:px-4',
+          !speech && 'bg-muted/60',
+          selected && 'bg-selected-wash',
+        )}
+      >
+        {speech ? (
+          <Avatar aria-hidden={!turn.firstOfRun} className={cn(!turn.firstOfRun && 'invisible')}>
+            <AvatarFallback
+              data-slot="kaiwa-speaker"
+              className={cn(
+                'text-xs font-medium',
+                mine && 'bg-selected text-selected-foreground dark:bg-selected',
+              )}
+            >
+              {line.speaker}
+            </AvatarFallback>
+          </Avatar>
+        ) : (
+          <span className="w-8 shrink-0" />
+        )}
+        {covered ? (
+          <button
+            type="button"
+            data-slot="kaiwa-covered"
+            onClick={onUncover}
+            className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {line.translation && <span className="block">{line.translation}</span>}
+            <span className="block text-xs text-muted-foreground">Bấm để xem câu tiếng Nhật</span>
+          </button>
+        ) : (
+          <SpokenLine
+            {...spokenProps}
+            arrange={({ button, line: sentence }) => (
+              <>
+                <div
+                  className={cn(
+                    'min-w-0 flex-1 space-y-1',
+                    meaning &&
+                      'md:grid md:grid-cols-[3fr_2fr] md:items-baseline md:gap-6 md:space-y-0',
+                  )}
+                >
+                  <p className={cn(speech ? 'font-medium' : 'text-sm text-muted-foreground')}>
+                    {sentence}
+                  </p>
+                  {meaning}
+                </div>
+                <span className="text-muted-foreground [&_button]:text-inherit">{button}</span>
+              </>
+            )}
+          />
+        )}
+      </li>
+    );
+  }
 
   if (turn.kind === 'narration') {
     return (
       <li
         data-slot="kaiwa-line"
         data-row={line.row}
-        className={cn(LIST_CARD.base, 'space-y-1', ring)}
+        className={cn('space-y-1 rounded-lg border bg-card p-3', ring)}
       >
         <SpokenLine {...spokenProps} />
         {meaning}
@@ -144,7 +214,7 @@ export function KaiwaLine({
             onClick={onUncover}
             className={cn(
               bubble,
-              'border border-dashed border-accent-brand/40 bg-transparent text-left opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring',
+              'border border-dashed border-selected/50 bg-transparent text-left opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring',
             )}
           >
             {line.translation && <span className="block text-sm">{line.translation}</span>}

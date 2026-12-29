@@ -2,13 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MessagesSquare, Pause, Play, Square } from 'lucide-react';
+import { LeadPanel } from '@/components/common/lead-panel';
 import { EmptyState } from '@/components/common/empty-state';
-import { KaiwaLine, type RubyLine } from '@/components/features/kaiwa/kaiwa-line';
+import { KaiwaLine, type Look, type RubyLine } from '@/components/features/kaiwa/kaiwa-line';
 import { useKaiwaMe } from '@/components/features/kaiwa/use-kaiwa-me';
 import { useKaiwaTextSize } from '@/components/features/kaiwa/use-kaiwa-text-size';
-import { Button } from '@/components/ui/button';
-import { Toggle } from '@/components/ui/toggle';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/components/tntui/lib/cn';
+import { Button } from '@/components/tntui/ui/button';
+import { Progress } from '@/components/tntui/ui/progress';
+import { Toggle } from '@/components/tntui/ui/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@/components/tntui/ui/toggle-group';
 import { layoutTurns, scriptSpeakers } from '@/lib/kaiwa/layout';
 import { type ChosenVoices, speakerVoices } from '@/lib/kaiwa/voices';
 import { enterLine, nextStep, speakingPauseMs, type ListenState } from '@/lib/kaiwa/listen';
@@ -32,7 +35,11 @@ export function KaiwaChat({
   showFurigana,
   preview,
   guest = false,
+  look = 'a',
+  demoAt = null,
 }: {
+  look?: Look;
+  demoAt?: number | null;
   /** Where "Tôi là" is remembered; a new script has none yet. */
   scriptId: string | null;
   lines: RubyLine[];
@@ -48,10 +55,12 @@ export function KaiwaChat({
   const [showMeaning, setShowMeaning] = useState(true);
   const [cover, setCover] = useState(false);
   const [uncovered, setUncovered] = useState<ReadonlySet<number>>(new Set());
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(demoAt);
   const [play, setPlay] = useState<{ row: number; n: number } | null>(null);
   const [stop, setStop] = useState<{ row: number; n: number } | null>(null);
-  const [listen, setListen] = useState<ListenState | null>(null);
+  const [listen, setListen] = useState<ListenState | null>(
+    demoAt === null ? null : { index: demoAt, phase: 'play', paused: false },
+  );
   const speakers = scriptSpeakers(lines);
   const [me, chooseMe] = useKaiwaMe(scriptId, speakers);
   const textSize = useKaiwaTextSize();
@@ -195,84 +204,115 @@ export function KaiwaChat({
   if (lines.length === 0) {
     return <EmptyState icon={MessagesSquare} title="Kịch bản này chưa có câu nào" />;
   }
-  return (
-    <div className="space-y-3">
-      <div
-        data-slot="kaiwa-toolbar"
-        className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-background py-2"
+  const chooser = speakers.length > 1 && (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-muted-foreground">Tôi là</span>
+      <ToggleGroup
+        variant="outline"
+        aria-label="Tôi là"
+        value={me ? [me] : []}
+        onValueChange={([value]) => value && chooseMe(value)}
       >
-        {speakers.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Tôi là</span>
-            <ToggleGroup
-              type="single"
-              variant="choice"
-              aria-label="Tôi là"
-              value={me ?? ''}
-              onValueChange={(value) => {
-                if (value) chooseMe(value);
-              }}
-              className="flex-wrap"
-            >
-              {speakers.map((speaker) => (
-                <ToggleGroupItem key={speaker} value={speaker} className="px-3">
-                  {speaker}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+        {speakers.map((speaker) => (
+          <ToggleGroupItem key={speaker} value={speaker}>
+            {speaker}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+  const listening = guest ? null : listen ? (
+    <>
+      <Button
+        variant={look === 'a' ? 'outline' : 'default'}
+        onClick={listen.paused ? resumeListening : pauseListening}
+      >
+        {listen.paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+        {listen.paused ? 'Tiếp tục' : 'Tạm dừng'}
+      </Button>
+      <Button variant="outline" onClick={stopListening}>
+        <Square aria-hidden />
+        Dừng
+      </Button>
+    </>
+  ) : (
+    <Button onClick={startListening}>
+      <Play aria-hidden />
+      Nghe cả bài
+    </Button>
+  );
+  const toggles = (
+    <>
+      <Toggle
+        variant="outline"
+        pressed={!showMeaning}
+        onPressedChange={(hide) => setShowMeaning(!hide)}
+      >
+        Ẩn nghĩa
+      </Toggle>
+      {speakers.length > 0 && (
+        <Toggle
+          variant="outline"
+          pressed={cover}
+          onPressedChange={(on) => {
+            setCover(on);
+            setUncovered(new Set());
+          }}
+        >
+          Che câu của tôi
+        </Toggle>
+      )}
+    </>
+  );
+  const heard = listen ? listen.index + 1 : 0;
+  const position = (
+    <div className="flex items-center gap-3">
+      <Progress
+        value={(heard / turns.length) * 100}
+        aria-label="Đã nghe"
+        className="min-w-0 flex-1"
+      />
+      <span className="text-xs text-muted-foreground tabular-nums">
+        {listen ? `${heard} / ${turns.length} câu` : `${turns.length} câu`}
+      </span>
+    </div>
+  );
+  return (
+    <div className={cn('space-y-3', look === 'b' && !preview && 'flex flex-1 flex-col')}>
+      {look === 'c' && !preview ? (
+        <LeadPanel
+          tone="neutral"
+          data-slot="kaiwa-toolbar"
+          className="sticky top-0 z-10 space-y-3 p-3 md:top-2 md:p-4"
+        >
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {chooser}
+            <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+              {listening}
+              {toggles}
+            </div>
           </div>
-        )}
-        {!preview && (
-          <div className="flex flex-wrap items-center gap-2">
-            {guest ? null : listen ? (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={listen.paused ? resumeListening : pauseListening}
-                >
-                  {listen.paused ? <Play aria-hidden /> : <Pause aria-hidden />}
-                  {listen.paused ? 'Tiếp tục' : 'Tạm dừng'}
-                </Button>
-                <Button variant="outline" onClick={stopListening}>
-                  <Square aria-hidden />
-                  Dừng
-                </Button>
-              </>
-            ) : (
-              <Button variant="outline" onClick={startListening}>
-                <Play aria-hidden />
-                Nghe cả bài
-              </Button>
-            )}
-            <Toggle
-              variant="choice"
-              pressed={!showMeaning}
-              onPressedChange={(hide) => setShowMeaning(!hide)}
-              className="px-3"
-            >
-              Ẩn nghĩa
-            </Toggle>
-            {speakers.length > 0 && (
-              <Toggle
-                variant="choice"
-                pressed={cover}
-                onPressedChange={(on) => {
-                  setCover(on);
-                  setUncovered(new Set());
-                }}
-                className="px-3"
-              >
-                Che câu của tôi
-              </Toggle>
-            )}
-          </div>
-        )}
-      </div>
+          {!guest && position}
+        </LeadPanel>
+      ) : (
+        <div
+          data-slot="kaiwa-toolbar"
+          className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-background py-2"
+        >
+          {chooser}
+          {!preview && look === 'a' && (
+            <div className="flex flex-wrap items-center gap-2">
+              {listening}
+              {toggles}
+            </div>
+          )}
+        </div>
+      )}
       <ol
         data-slot="kaiwa-lines"
         // zoom grows the bubbles, their furigana and speaker buttons together (useKaiwaTextSize).
         style={textSize.scale === 1 ? undefined : { zoom: textSize.scale }}
-        className="space-y-2"
+        className={look === 'c' ? 'divide-y rounded-lg border bg-card' : 'space-y-2'}
         onClick={
           preview &&
           ((e) => {
@@ -286,6 +326,7 @@ export function KaiwaChat({
         {turns.map((turn, i) => (
           <KaiwaLine
             key={turn.line.row}
+            look={look}
             turn={turn}
             showMeaning={showMeaning}
             showFurigana={showFurigana}
@@ -304,6 +345,15 @@ export function KaiwaChat({
           />
         ))}
       </ol>
+      {look === 'b' && !preview && (
+        <div className="sticky bottom-[calc(var(--bottom-nav-space)+0.5rem)] z-10 mt-auto! space-y-3 rounded-xl border bg-card p-3 md:bottom-4 md:p-4">
+          {!guest && position}
+          <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1">
+            {listening}
+            {toggles}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

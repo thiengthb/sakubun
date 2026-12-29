@@ -8,7 +8,7 @@ import { CopyCommandButton } from '@/components/common/copy-command-button';
 import { EmptyState } from '@/components/common/empty-state';
 import { ExpandingIconButton } from '@/components/common/expanding-icon-button';
 import { SearchInput } from '@/components/common/search-input';
-import { Truncate } from '@/components/ui/truncate';
+import { Truncate } from '@/components/tntui/ui/truncate';
 import { WRITE_SCRIPT_COMMAND } from '@/lib/kaiwa/commands';
 import type { KaiwaListCard } from '@/components/features/kaiwa/kaiwa-list-view';
 import { cn } from '@/lib/core/utils';
@@ -73,10 +73,10 @@ export function KaiwaSideList({
                   data-slot="kaiwa-side-item"
                   className={cn(
                     'flex min-w-0 flex-col gap-0.5 rounded-md px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
-                    current && 'bg-accent-brand/10 hover:bg-accent-brand/15',
+                    current && 'bg-accent hover:bg-accent',
                   )}
                 >
-                  <Truncate className={cn('text-sm', current && 'font-medium text-accent-brand')}>
+                  <Truncate className={cn('text-sm', current && 'font-medium')}>
                     {script.title}
                   </Truncate>
                   <Truncate className="text-xs text-muted-foreground">
@@ -89,7 +89,7 @@ export function KaiwaSideList({
                   <span className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{script.lineCount} câu</span>
                     {script.sharedEntryId ? (
-                      <span className="inline-flex items-center gap-1 text-accent-brand">
+                      <span className="inline-flex items-center gap-1">
                         <Globe className="size-4" aria-hidden />
                         Đang chia sẻ
                       </span>

@@ -3,16 +3,19 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Download, Globe, MessagesSquare, SearchX, Sparkles } from 'lucide-react';
+import { ChevronRight, Download, Globe, MessagesSquare, SearchX, Sparkles } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { AddButton } from '@/components/common/add-button';
 import { CopyCommandButton } from '@/components/common/copy-command-button';
 import { EmptyState } from '@/components/common/empty-state';
 import { ExpandingIconButton } from '@/components/common/expanding-icon-button';
+import { ActionLink } from '@/components/common/action-link';
+import { LeadPanel } from '@/components/common/lead-panel';
 import { LIST_CARD } from '@/components/common/list-card';
+import { Item, ItemContent, ItemGroup, ItemTitle } from '@/components/tntui/ui/item';
 import { RelativeTime } from '@/components/common/relative-time';
 import { SearchInput } from '@/components/common/search-input';
-import { Truncate } from '@/components/ui/truncate';
+import { Truncate } from '@/components/tntui/ui/truncate';
 import { WRITE_SCRIPT_COMMAND } from '@/lib/kaiwa/commands';
 import { KAIWA_WIDE, LAST_SCRIPT_KEY } from '@/components/features/kaiwa/kaiwa-side-list';
 import type { ScriptCard } from '@/lib/kaiwa/scripts';
@@ -45,7 +48,88 @@ function useOpenLastOnWide(scripts: KaiwaListCard[]) {
   }, [scripts, router]);
 }
 
-export function KaiwaListView({ scripts }: { scripts: KaiwaListCard[] }) {
+type Look = 'a' | 'b' | 'c';
+
+function ShareMark({ script }: { script: KaiwaListCard }) {
+  if (script.sharedEntryId)
+    return (
+      <span data-slot="kaiwa-card-shared" className="inline-flex shrink-0 items-center gap-1">
+        <Globe className="size-4" aria-hidden />
+        Đang chia sẻ
+      </span>
+    );
+  if (!script.taken) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1">
+      <Download className="size-4" aria-hidden />
+      Từ Kho chung
+    </span>
+  );
+}
+
+function Facts({ script }: { script: KaiwaListCard }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+      <span className="shrink-0">{script.lineCount} câu</span>
+      {script.speakers.length > 0 && (
+        <span lang="ja" className="min-w-0 truncate">
+          {script.speakers.join(' · ')}
+        </span>
+      )}
+      <RelativeTime value={script.updatedAt} />
+      <ShareMark script={script} />
+    </span>
+  );
+}
+
+const FirstLine = ({ script }: { script: KaiwaListCard }) =>
+  script.firstLine ? <span lang="ja">{script.firstLine}</span> : 'Chưa có câu nào';
+
+function ScriptRows({ scripts }: { scripts: KaiwaListCard[] }) {
+  return (
+    <ItemGroup variant="bordered">
+      {scripts.map((script) => (
+        <Item
+          key={script.id}
+          data-slot="kaiwa-card"
+          render={<Link href={`/kaiwa/${script.id}`} aria-label={`Mở ${script.title}`} />}
+        >
+          <ItemContent className="min-w-0 gap-0.5">
+            <ItemTitle className="w-full min-w-0">
+              <span className="truncate">{script.title}</span>
+            </ItemTitle>
+            <span className="truncate text-sm text-muted-foreground">
+              <FirstLine script={script} />
+            </span>
+            <Facts script={script} />
+          </ItemContent>
+          <ChevronRight aria-hidden className="text-muted-foreground" />
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
+function Newest({ script }: { script: KaiwaListCard }) {
+  return (
+    <LeadPanel tone="neutral" className="space-y-4" aria-label="Kịch bản mới nhất">
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">Mới nhất</p>
+        <h2 className="text-title">{script.title}</h2>
+        <Facts script={script} />
+      </div>
+      <p className="w-fit max-w-full rounded-2xl rounded-tl-sm border bg-card px-3 py-2 text-jp-body">
+        <FirstLine script={script} />
+      </p>
+      <ActionLink href={`/kaiwa/${script.id}`} className="max-sm:w-full">
+        <MessagesSquare aria-hidden />
+        Đọc và nghe
+      </ActionLink>
+    </LeadPanel>
+  );
+}
+
+export function KaiwaListView({ scripts, look = 'a' }: { scripts: KaiwaListCard[]; look?: Look }) {
   useOpenLastOnWide(scripts);
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
@@ -97,7 +181,10 @@ export function KaiwaListView({ scripts }: { scripts: KaiwaListCard[] }) {
               aria-label="Tìm theo tên kịch bản"
             />
           )}
-          {shown.length === 0 ? (
+          {look === 'c' && !needle && scripts[0] && <Newest script={scripts[0]} />}
+          {look !== 'a' && shown.length > 0 ? (
+            <ScriptRows scripts={look === 'c' && !needle ? shown.slice(1) : shown} />
+          ) : shown.length === 0 ? (
             <EmptyState icon={SearchX} title="Không có kịch bản nào khớp tên này." />
           ) : (
             <div className="@container">
@@ -106,7 +193,10 @@ export function KaiwaListView({ scripts }: { scripts: KaiwaListCard[] }) {
                   <li
                     key={script.id}
                     data-slot="kaiwa-card"
-                    className={cn(LIST_CARD.base, LIST_CARD.linked, 'flex min-w-0 flex-col gap-1')}
+                    className={cn(
+                      LIST_CARD.linked,
+                      'relative flex min-w-0 flex-col gap-1 rounded-lg border bg-card p-3 transition-colors',
+                    )}
                   >
                     <Link href={`/kaiwa/${script.id}`} className={LIST_CARD.link}>
                       <span className="sr-only">Mở {script.title}</span>
@@ -132,7 +222,7 @@ export function KaiwaListView({ scripts }: { scripts: KaiwaListCard[] }) {
                       {script.sharedEntryId ? (
                         <span
                           data-slot="kaiwa-card-shared"
-                          className="ml-auto inline-flex shrink-0 items-center gap-1 text-accent-brand"
+                          className="ml-auto inline-flex shrink-0 items-center gap-1"
                         >
                           <Globe className="size-4" aria-hidden />
                           Đang chia sẻ

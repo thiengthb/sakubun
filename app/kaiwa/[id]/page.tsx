@@ -18,9 +18,9 @@ export default async function KaiwaScriptPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ edit?: string }>;
+  searchParams: Promise<Record<string, string>>;
 }) {
-  const [{ id }, { edit }] = await Promise.all([params, searchParams]);
+  const [{ id }, { edit, mau, nghe }] = await Promise.all([params, searchParams]);
   const db = await getUserDb();
   const [script, settings, share, cards, marks] = await Promise.all([
     getScript(db, id),
@@ -36,6 +36,8 @@ export default async function KaiwaScriptPage({
   // The words are looked up as on every other sentence (7.4b), so the page sends only the readings.
   return (
     <KaiwaCanvas
+      look={mau as 'a'}
+      demoAt={nghe ? Number(nghe) : null}
       script={{
         id: script.id,
         version: script.version,

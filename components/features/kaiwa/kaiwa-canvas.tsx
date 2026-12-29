@@ -20,6 +20,7 @@ import { ShortcutsHelp, type Shortcut } from '@/components/common/shortcuts-help
 import { useLocalState } from '@/components/common/use-session-state';
 import { useServerAction } from '@/components/common/use-server-action';
 import { KaiwaActionsMenu } from '@/components/features/kaiwa/kaiwa-actions-menu';
+import type { Look } from '@/components/features/kaiwa/kaiwa-line';
 import { KaiwaChat } from '@/components/features/kaiwa/kaiwa-chat';
 import { ScriptEditor, type EditorStatus } from '@/components/features/kaiwa/script-editor';
 import { editScriptCommand, roleplayCommand } from '@/lib/kaiwa/commands';
@@ -85,7 +86,11 @@ export function KaiwaCanvas({
   speechRate,
   showFurigana,
   aside,
+  look,
+  demoAt,
 }: {
+  look?: Look;
+  demoAt?: number | null;
   /** Absent: a new script, written from scratch. */
   script?: CanvasScript;
   /** Where the script stands on Kho chung (K7b); absent for a new script. */
@@ -288,6 +293,8 @@ export function KaiwaCanvas({
     >
       {!editing && script ? (
         <KaiwaChat
+          look={look}
+          demoAt={demoAt}
           scriptId={script.id}
           lines={script.lines}
           voiceSpeaker={voiceSpeaker}
