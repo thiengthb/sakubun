@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { countViolations, overDebt, shrinkDebt, staleDebt, type Debt } from './thienui-debt';
 import { elements, NOT_LIST_CARDS, runUiRules, UI_RULES, type Source } from './ui-standard';
+import { isVendored } from './vendored';
 
 // docs/ui-standard.md, as tests. Code written before the standard is recorded in
 // ui-standard-debt.json; the record only shrinks (same ratchet as thienui-debt.json), and each
@@ -37,7 +38,9 @@ function walk(dir: string, out: string[] = []): string[] {
 const rel = (file: string) => relative(process.cwd(), file).split(sep).join('/');
 
 const files: Source[] = ['app', 'components'].flatMap((root) =>
-  walk(root).map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') })),
+  walk(root)
+    .filter((f) => !isVendored(rel(f)))
+    .map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') })),
 );
 const results = runUiRules(files).map((r) => ({
   ...r,
