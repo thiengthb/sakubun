@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { getStreakAction } from '@/app/actions';
-import { Card } from '@/components/ui/card';
+import { Item, ItemGroup } from '@/components/tntui/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
 import { kanjiHref } from '@/components/common/kanji-detail';
 import type { QuickCard } from '@/lib/app/quick-review';
@@ -85,7 +85,7 @@ export function SessionSummary({
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-1">
-        <h2 className="text-lg font-bold">Xong buổi ôn</h2>
+        <h2 className="text-heading">Xong buổi ôn</h2>
         <p className="text-muted-foreground tabular-nums">
           {s.tested > 0 && `Nhớ ${s.remembered} trên ${s.tested} thẻ${onlyKind}. `}
           {s.met > 0 && `Đã làm quen ${s.met} mục mới. `}
@@ -101,12 +101,12 @@ export function SessionSummary({
           ))}
         </p>
       )}
-      <dl className="grid grid-cols-3 gap-3">
+      <dl className="grid auto-cols-fr grid-flow-col divide-x rounded-lg border bg-card">
         {tiles.map(([label, value]) => (
-          <Card key={label} size="sm" className="gap-1 px-4">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="flex h-7 items-center text-lg font-bold tabular-nums">{value}</dd>
-          </Card>
+          <div key={label} className="space-y-1 p-4">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="flex h-7 items-center text-title tabular-nums">{value}</dd>
+          </div>
         ))}
       </dl>
       {s.toReview.length > 0 && (
@@ -114,26 +114,17 @@ export function SessionSummary({
           <h3 id="to-review" className="font-semibold">
             Xem lại thẻ chưa nhớ
           </h3>
-          <Card size="sm" className="gap-0 py-0">
-            <ul className="divide-y divide-border">
-              {s.toReview.map((r) => (
-                <li key={r.itemId}>
-                  <Link
-                    href={itemHref(r)}
-                    className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-muted"
-                  >
-                    <span lang="ja" className="text-lg">
-                      {r.expression}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                      {r.meaningVi}
-                    </span>
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <ItemGroup variant="bordered">
+            {s.toReview.map((r) => (
+              <Item key={r.itemId} className="min-h-12 px-4" render={<Link href={itemHref(r)} />}>
+                <span lang="ja" className="text-lg">
+                  {r.expression}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{r.meaningVi}</span>
+                <ChevronRight aria-hidden className="text-muted-foreground" />
+              </Item>
+            ))}
+          </ItemGroup>
         </section>
       )}
       <div className="space-y-1 rounded-lg bg-muted p-4">

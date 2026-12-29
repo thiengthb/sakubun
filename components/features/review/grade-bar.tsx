@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/tntui/ui/button';
 import { humanizeUntil } from '@/lib/core/format';
-import { cn } from '@/lib/core/utils';
+import { cn } from '@/components/tntui/lib/cn';
 import type { RatingValue } from '@/lib/srs/srs';
 
 // "10 phút", "8 ngày": the wait on a grade button, without "nữa" and never "dưới 1 phút".

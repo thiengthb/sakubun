@@ -19,7 +19,7 @@ chỗ sai mới làm test đỏ, chỗ đã sửa cũng làm test đỏ cho tớ
 
 ## Màn đã chuyển sang tntui
 
-Hôm nay là màn đầu tiên (2026-12-29). Component của tntui nằm nguyên bản ở `components/tntui` (cài bằng
+Hôm nay là màn đầu tiên, Ôn nhanh là màn thứ hai (2026-12-29). Component của tntui nằm nguyên bản ở `components/tntui` (cài bằng
 `tntui/tooling/add-to-project.mjs`, không sửa tay; test thiết kế ở đây bỏ qua thư mục này qua `lib/design/vendored.ts`).
 Màn chuyển sau cũng theo các luật này, còn màn chưa chuyển giữ `components/ui`.
 
@@ -27,6 +27,9 @@ Màn chuyển sau cũng theo các luật này, còn màn chưa chuyển giữ `c
 - Vùng chính nền xám: `LeadPanel tone="neutral"`. Danh sách là một khung có vạch ngăn: `ItemGroup variant="bordered"`.
 - Link trông như nút là `ActionLink` (`components/common/action-link.tsx`), không phải `ButtonLink`.
 - Thanh dưới trên điện thoại chỉ có icon 20px, tên mục nằm trong `sr-only`.
+- Ôn nhanh đổi bố cục theo cỡ màn (thien chấm kín): dưới 768px câu hỏi canh trái, bốn đáp án là một danh sách có vạch
+  ngăn, mặt sau nền xám; từ 768px câu hỏi canh giữa, đáp án là bốn ô nổi, mặt sau là thẻ có viền. Dùng `AnswerList`,
+  `AnswerOption`, `CardHead`, `CardBack`; phím tắt dùng `Kbd` của tntui.
 
 ## Chữ
 

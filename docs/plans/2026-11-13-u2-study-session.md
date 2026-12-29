@@ -1,6 +1,6 @@
 # Kế hoạch U2: buổi ôn
 
-Trạng thái: đang chạy · Duyệt: 2026-11-13 (bố cục C) · Cập nhật: 2026-11-13 · Thread: Claude, project `chan_0145cot…`,
+Trạng thái: đang chạy · Duyệt: 2026-11-13 (bố cục C) · Cập nhật: 2026-12-29 · Thread: Claude, project `chan_0145cot…`,
 "Đọc bàn giao và làm tiếp Sakubun"
 
 Thuộc [UI v2](2026-11-08-ui-v2.md), giai đoạn 2 (mục "Từng màn hình › 2. Phiên ôn" và B4, B5, B7). Luật ghi file này ở
@@ -93,11 +93,12 @@ thien chọn "Đồng ý cả ba đề xuất" trên thẻ chọn ngày 14/11 (g
 
 ## Đã đổi
 
-| Ngày  | Đổi gì                                                               | Vì sao                                                               |
-| ----- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 13/11 | Bỏ buổi ôn toàn màn; giữ khung app, chọn bố cục C                    | thien bác bố cục toàn màn khi đã có 4 PR, rồi chọn C từ ba phương án |
-| 13/11 | Bỏ xếp chồng #291 → #294; mỗi PR chuyển về `main` khi PR trước merge | Luật "một bước, một nick, một PR" trong `CLAUDE.md` (#297)           |
-| 13/11 | Viết lại kế hoạch theo `PLAN.template.md`; phần U1 đã nằm ở #297     | Áp quy trình chung                                                   |
+| Ngày  | Đổi gì                                                                                        | Vì sao                                                                    |
+| ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 13/11 | Bỏ buổi ôn toàn màn; giữ khung app, chọn bố cục C                                             | thien bác bố cục toàn màn khi đã có 4 PR, rồi chọn C từ ba phương án      |
+| 13/11 | Bỏ xếp chồng #291 → #294; mỗi PR chuyển về `main` khi PR trước merge                          | Luật "một bước, một nick, một PR" trong `CLAUDE.md` (#297)                |
+| 13/11 | Viết lại kế hoạch theo `PLAN.template.md`; phần U1 đã nằm ở #297                              | Áp quy trình chung                                                        |
+| 29/12 | Màn chạy bằng tntui; điện thoại: đáp án là một danh sách, câu canh trái; laptop giữ bố cục cũ | thien chấm kín bốn bản: https://claude.ai/artifact/RikLyvfHp1AN4gQ4CSisU3 |
 
 ## Lỗi gặp
 

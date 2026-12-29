@@ -6,10 +6,10 @@ import { SpokenLine } from '@/components/common/spoken-line';
 import type { QuickCard } from '@/lib/app/quick-review';
 import type { ItemKind } from '@/lib/library/item-kinds';
 import { KanjiReviewCard } from '@/components/common/kanji-review-card';
-import { AnswerOption } from '@/components/common/answer-option';
+import { AnswerList, AnswerOption } from '@/components/common/answer-option';
 import type { Segment } from '@/lib/domain/sentence';
-import { cn } from '@/lib/core/utils';
-import { Badge } from '@/components/ui/badge';
+import { CardBack, CardHead } from '@/components/common/review-card-parts';
+import { cn } from '@/components/tntui/lib/cn';
 import { choiceLabel } from '@/lib/domain/quiz-class';
 import { buildFuriganaMarkup } from '@/lib/japanese/furigana';
 import type { RatingValue } from '@/lib/srs/srs';
@@ -70,7 +70,7 @@ export function Sentence({
         }
         const target =
           s.mark === 'target' &&
-          'font-semibold text-accent-brand underline decoration-2 underline-offset-8';
+          'font-semibold underline decoration-selected decoration-2 underline-offset-8';
         const hide = (hideTarget && s.mark === 'target') || undefined;
         return s.reading ? (
           <ruby key={i} className={cn(target)} data-lookup-hide={hide}>
@@ -164,21 +164,18 @@ export function ReviewCard({
 
   const translation = answered ? (card.sentence?.translation ?? null) : null;
 
-  // U2b: the question in the upper part, the four answers at the foot of the screen on a phone,
-  // where the thumb is; on a laptop right under the question.
+  // The question in the upper part, the four answers at the foot of the screen on a phone, where the
+  // thumb is; on a laptop right under the question. A phone reads the sentence from the left and picks
+  // from one list, a laptop centres it over the tiles (thien judged both blind, 2026-12-29).
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline">{card.kind === 'VOCAB' ? 'Từ vựng' : 'Ngữ pháp'}</Badge>
-          {card.level && <Badge variant="outline">{card.level}</Badge>}
-          {card.isNew && <Badge variant="secondary">Mới</Badge>}
-        </div>
-        <p className="text-base font-bold">
-          {QUESTION[intro ? 'intro' : card.mode === 'flip' && !segments ? 'bare' : card.mode][kind]}
-        </p>
-      </div>
-
+    <div className="flex flex-1 flex-col gap-4 md:gap-6">
+      <CardHead
+        kind={card.kind === 'VOCAB' ? 'Từ vựng' : 'Ngữ pháp'}
+        level={card.level}
+        isNew={card.isNew}
+      >
+        {QUESTION[intro ? 'intro' : card.mode === 'flip' && !segments ? 'bare' : card.mode][kind]}
+      </CardHead>
       {segments ? (
         <div>
           {/* The sentence plays when tapped; its button sits left, centred on the first line. A
@@ -186,7 +183,7 @@ export function ReviewCard({
               answer away. */}
           <TapToHear
             active={card.mode === 'flip' || answered}
-            className="flex items-start justify-center gap-2 py-8 text-2xl leading-loose sm:text-3xl md:py-16"
+            className="flex items-start gap-2 py-8 text-2xl leading-loose sm:text-3xl md:justify-center md:py-16"
           >
             {(card.mode === 'flip' || answered) && (
               <span className="flex h-lh shrink-0 items-center">
@@ -209,15 +206,14 @@ export function ReviewCard({
           {/* Once answered, the translation sits under the sentence it translates. Never before:
               it would give the answer away. */}
           {translation && (
-            <p lang="vi" className="-mt-4 text-center text-muted-foreground md:-mt-10">
+            <p lang="vi" className="-mt-4 text-muted-foreground md:-mt-10 md:text-center">
               {translation}
             </p>
           )}
         </div>
       ) : (
-        // No example sentence yet: the item alone in the middle of the free space, unframed; only
-        // the answer below is a card.
-        <TapToHear active className="flex flex-col items-center justify-center gap-2 py-8 md:py-16">
+        // No example sentence yet: the item alone, where its sentence would be.
+        <TapToHear active className="flex flex-col gap-2 py-8 md:items-center md:py-16">
           <SpokenLine
             text={card.expression}
             ruby={ruby}
@@ -232,33 +228,25 @@ export function ReviewCard({
       )}
 
       {card.mode === 'cloze' && (
-        <div
-          // Once answered they move up under the sentence, making room for the answer card
-          // (thien approved this in the U2b review, 2026-11-14).
-          className={cn('grid gap-3 sm:grid-cols-2', !answered && 'max-sm:mt-auto')}
-          role="group"
-          aria-label="Chọn đáp án"
-        >
-          {card.choices.map((choice, i) => {
-            const isAnswer = choice.itemId === card.itemId;
-            const isPicked = choice.itemId === picked;
-            return (
-              <AnswerOption
-                key={choice.itemId}
-                index={i}
-                label={choice.expression}
-                answered={answered}
-                isAnswer={isAnswer}
-                isPicked={isPicked}
-                onPick={() => onPick(choice.itemId)}
-              />
-            );
-          })}
-        </div>
+        // Once answered they move up under the sentence, making room for the answer card
+        // (thien approved this in the U2b review, 2026-11-14).
+        <AnswerList className={cn(!answered && 'max-sm:mt-auto')}>
+          {card.choices.map((choice, i) => (
+            <AnswerOption
+              key={choice.itemId}
+              index={i}
+              label={choice.expression}
+              answered={answered}
+              isAnswer={choice.itemId === card.itemId}
+              isPicked={choice.itemId === picked}
+              onPick={() => onPick(choice.itemId)}
+            />
+          ))}
+        </AnswerList>
       )}
 
       {answered && (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 shadow-lift-card motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
+        <CardBack>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <SpokenLine
               text={heading}
@@ -271,24 +259,24 @@ export function ReviewCard({
               className="text-2xl font-bold"
             />
             {card.hanviet && (
-              <span className="text-base font-semibold text-muted-foreground uppercase">
+              <span className="text-sm font-medium text-muted-foreground uppercase">
                 <span className="sr-only">Âm Hán Việt: </span>[{card.hanviet}]
               </span>
             )}
           </div>
-          <p className="text-lg font-semibold">{card.meaningVi}</p>
+          <p className="text-heading">{card.meaningVi}</p>
           {card.structure && (
             <p>
-              <span className="font-semibold">Cấu trúc</span>{' '}
+              <span className="text-muted-foreground">Cấu trúc</span>{' '}
               <span lang="ja">{card.structure}</span>
             </p>
           )}
           {card.note && (
-            <p className="rounded-sm bg-warn-wash px-3 py-2">
+            <p className="rounded-lg bg-warn-wash px-3 py-2">
               <span className="font-semibold">Lưu ý</span> {card.note}
             </p>
           )}
-        </div>
+        </CardBack>
       )}
     </div>
   );

@@ -145,7 +145,7 @@ export function KanjiWritePad({
               points={line(drawing)}
               stroke="currentColor"
               strokeWidth={4}
-              className="text-accent-brand"
+              className="text-selected"
             />
           )}
         </g>

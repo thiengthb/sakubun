@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Undo2, X } from 'lucide-react';
 import { IconAction } from '@/components/common/icon-action';
 import { toast } from 'sonner';
-import { Button, ButtonLink } from '@/components/ui/button';
+import { ActionLink } from '@/components/common/action-link';
+import { Button } from '@/components/tntui/ui/button';
+import { Kbd } from '@/components/tntui/ui/kbd';
 import { useFillWindow } from '@/components/ui/use-fit-rows';
 import { PageShell } from '@/components/layout/page-shell';
 import {
@@ -113,9 +115,7 @@ function KeyHints({
       <p>Phím tắt</p>
       {keys.map(([key, what]) => (
         <span key={key + what} className="flex items-center gap-1.5">
-          <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-sans font-semibold text-foreground">
-            {key}
-          </kbd>
+          <Kbd>{key}</Kbd>
           {what}
         </span>
       ))}
@@ -335,9 +335,9 @@ export function QuickReviewView({
           }
           action={
             nextDueAt ? undefined : (
-              <ButtonLink href="/resources" variant="outline">
+              <ActionLink href="/resources" variant="outline">
                 Mở Kho
-              </ButtonLink>
+              </ActionLink>
             )
           }
         />
@@ -446,9 +446,9 @@ export function QuickReviewView({
               </Button>
             )}
             {done && (
-              <ButtonLink href="/" size="lg">
+              <ActionLink href="/" size="lg">
                 Về trang chính
-              </ButtonLink>
+              </ActionLink>
             )}
           </div>
         </div>
