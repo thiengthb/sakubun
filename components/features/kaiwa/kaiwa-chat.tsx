@@ -223,10 +223,7 @@ export function KaiwaChat({
   );
   const listening = guest ? null : listen ? (
     <>
-      <Button
-        variant={look === 'a' ? 'outline' : 'default'}
-        onClick={listen.paused ? resumeListening : pauseListening}
-      >
+      <Button variant="outline" onClick={listen.paused ? resumeListening : pauseListening}>
         {listen.paused ? <Play aria-hidden /> : <Pause aria-hidden />}
         {listen.paused ? 'Tiếp tục' : 'Tạm dừng'}
       </Button>
@@ -265,8 +262,20 @@ export function KaiwaChat({
     </>
   );
   const heard = listen ? listen.index + 1 : 0;
-  const position = (
+  // One row: the main button, how far the listening is, and the way to stop it.
+  const player = !guest && (
     <div className="flex items-center gap-3">
+      {listen ? (
+        <Button onClick={listen.paused ? resumeListening : pauseListening}>
+          {listen.paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+          {listen.paused ? 'Tiếp tục' : 'Tạm dừng'}
+        </Button>
+      ) : (
+        <Button onClick={startListening}>
+          <Play aria-hidden />
+          Nghe cả bài
+        </Button>
+      )}
       <Progress
         value={(heard / turns.length) * 100}
         aria-label="Đã nghe"
@@ -275,37 +284,35 @@ export function KaiwaChat({
       <span className="text-xs text-muted-foreground tabular-nums">
         {listen ? `${heard} / ${turns.length} câu` : `${turns.length} câu`}
       </span>
+      {listen && (
+        <Button variant="outline" onClick={stopListening}>
+          Dừng
+        </Button>
+      )}
     </div>
   );
   return (
     <div className={cn('space-y-3', look === 'b' && !preview && 'flex flex-1 flex-col')}>
-      {look === 'c' && !preview ? (
-        <LeadPanel
-          tone="neutral"
-          data-slot="kaiwa-toolbar"
-          className="sticky top-0 z-10 space-y-3 p-3 md:top-2 md:p-4"
-        >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {chooser}
-            <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-              {listening}
-              {toggles}
-            </div>
+      <div
+        data-slot="kaiwa-toolbar"
+        className={cn(
+          'flex flex-wrap items-center gap-x-4 gap-y-2',
+          (look === 'a' || preview) && 'sticky top-0 z-10 bg-background py-2',
+        )}
+      >
+        {chooser}
+        {!preview && (
+          <div className="flex flex-wrap items-center gap-2">
+            {look === 'a' && listening}
+            {toggles}
           </div>
-          {!guest && position}
-        </LeadPanel>
-      ) : (
-        <div
-          data-slot="kaiwa-toolbar"
-          className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-background py-2"
-        >
-          {chooser}
-          {!preview && look === 'a' && (
-            <div className="flex flex-wrap items-center gap-2">
-              {listening}
-              {toggles}
-            </div>
-          )}
+        )}
+      </div>
+      {look === 'c' && !preview && player && (
+        <div className="sticky top-0 z-10 bg-background py-2">
+          <LeadPanel tone="neutral" className="p-3 md:p-3">
+            {player}
+          </LeadPanel>
         </div>
       )}
       <ol
@@ -345,13 +352,9 @@ export function KaiwaChat({
           />
         ))}
       </ol>
-      {look === 'b' && !preview && (
-        <div className="sticky bottom-[calc(var(--bottom-nav-space)+0.5rem)] z-10 mt-auto! space-y-3 rounded-xl border bg-card p-3 md:bottom-4 md:p-4">
-          {!guest && position}
-          <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1">
-            {listening}
-            {toggles}
-          </div>
+      {look === 'b' && !preview && player && (
+        <div className="sticky bottom-(--bottom-nav-space) z-10 mt-auto! bg-background py-2 md:pb-4">
+          <div className="rounded-xl border bg-card p-3">{player}</div>
         </div>
       )}
     </div>

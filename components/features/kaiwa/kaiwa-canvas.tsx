@@ -289,7 +289,7 @@ export function KaiwaCanvas({
         )
       }
       actions={header}
-      actionsOnPhone="split"
+      actionsOnPhone={editing ? 'split' : 'inline'}
     >
       {!editing && script ? (
         <KaiwaChat

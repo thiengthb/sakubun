@@ -95,15 +95,14 @@ export function KaiwaLine({
         )}
       >
         {speech ? (
-          <Avatar aria-hidden={!turn.firstOfRun} className={cn(!turn.firstOfRun && 'invisible')}>
+          <Avatar aria-hidden className={cn(!turn.firstOfRun && 'invisible')}>
             <AvatarFallback
-              data-slot="kaiwa-speaker"
               className={cn(
                 'text-xs font-medium',
                 mine && 'bg-selected text-selected-foreground dark:bg-selected',
               )}
             >
-              {line.speaker}
+              {[...(line.speaker ?? '')][0]}
             </AvatarFallback>
           </Avatar>
         ) : (
@@ -131,9 +130,16 @@ export function KaiwaLine({
                       'md:grid md:grid-cols-[3fr_2fr] md:items-baseline md:gap-6 md:space-y-0',
                   )}
                 >
-                  <p className={cn(speech ? 'font-medium' : 'text-sm text-muted-foreground')}>
-                    {sentence}
-                  </p>
+                  <div>
+                    {speech && turn.firstOfRun && (
+                      <p data-slot="kaiwa-speaker" className="text-xs text-muted-foreground">
+                        {line.speaker}
+                      </p>
+                    )}
+                    <p className={cn(speech ? 'font-medium' : 'text-sm text-muted-foreground')}>
+                      {sentence}
+                    </p>
+                  </div>
                   {meaning}
                 </div>
                 <span className="text-muted-foreground [&_button]:text-inherit">{button}</span>

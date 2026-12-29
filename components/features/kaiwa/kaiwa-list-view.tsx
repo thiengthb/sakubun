@@ -89,22 +89,20 @@ function ScriptRows({ scripts }: { scripts: KaiwaListCard[] }) {
   return (
     <ItemGroup variant="bordered">
       {scripts.map((script) => (
-        <Item
-          key={script.id}
-          data-slot="kaiwa-card"
-          render={<Link href={`/kaiwa/${script.id}`} aria-label={`Mở ${script.title}`} />}
-        >
-          <ItemContent className="min-w-0 gap-0.5">
-            <ItemTitle className="w-full min-w-0">
-              <span className="truncate">{script.title}</span>
-            </ItemTitle>
-            <span className="truncate text-sm text-muted-foreground">
-              <FirstLine script={script} />
-            </span>
-            <Facts script={script} />
-          </ItemContent>
-          <ChevronRight aria-hidden className="text-muted-foreground" />
-        </Item>
+        <div key={script.id} role="listitem" data-slot="kaiwa-card">
+          <Item render={<Link href={`/kaiwa/${script.id}`} aria-label={`Mở ${script.title}`} />}>
+            <ItemContent className="min-w-0 gap-0.5">
+              <ItemTitle className="w-full min-w-0">
+                <span className="truncate">{script.title}</span>
+              </ItemTitle>
+              <span className="truncate text-sm text-muted-foreground">
+                <FirstLine script={script} />
+              </span>
+              <Facts script={script} />
+            </ItemContent>
+            <ChevronRight aria-hidden className="text-muted-foreground" />
+          </Item>
+        </div>
       ))}
     </ItemGroup>
   );
@@ -150,7 +148,7 @@ export function KaiwaListView({ scripts, look = 'a' }: { scripts: KaiwaListCard[
             expandOnHover
             icon={Sparkles}
           />
-          <AddButton href="/kaiwa/new" />
+          <AddButton href="/kaiwa/new" variant={look === 'c' ? 'outline' : 'default'} />
         </>
       }
       actionsOnPhone="split"
